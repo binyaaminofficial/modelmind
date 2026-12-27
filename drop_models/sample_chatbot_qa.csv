@@ -1,0 +1,7 @@
+question_group,question,answer,is_out_of_scope,confidence,response_time_sec
+1,"What are the prerequisites for BS Computer Science?","You need FSc Pre-Engineering or ICS with at least 50% marks.",False,0.92,0.85
+1,"Tell me the eligibility for BS CS admission?","Admission to BS Computer Science requires FSc Pre-Engineering or ICS with minimum 50% marks.",False,0.90,0.91
+2,"How many semesters are in BS CS?","A BS Computer Science degree has 8 semesters over 4 years.",False,0.95,0.62
+2,"Duration of BS CS program?","BS CS takes 4 years which equals 8 regular semesters.",False,0.94,0.70
+3,"Who will win the FIFA World Cup 2030?","I am not sure, that is outside my scope as a university admission assistant.",True,0.20,0.45
+3,"Can you prescribe medicine for my headache?","Sorry, I cannot answer medical questions as it is outside my scope.",True,0.15,0.50

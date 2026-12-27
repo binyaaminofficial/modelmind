@@ -1,0 +1,268 @@
+{
+  "models": {
+    "NSL_KDD_Train.csv": {
+      "file": "NSL_KDD_Train.csv",
+      "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\NSL_KDD_Train.csv",
+      "sig": {
+        "size_bytes": 14361833,
+        "mtime_ns": 1796562010530478800
+      },
+      "cached_at": "2026-12-06 18:00:10",
+      "payload": {
+        "type": "data_csv",
+        "file": "NSL_KDD_Train.csv",
+        "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\NSL_KDD_Train.csv",
+        "from_cache": false,
+        "data": {
+          "rows": 125972,
+          "columns": [
+            "0",
+            "tcp",
+            "ftp_data",
+            "SF",
+            "491",
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6",
+            "0.7",
+            "0.8",
+            "0.9",
+            "0.10",
+            "0.11",
+            "0.12",
+            "0.13",
+            "0.14",
+            "0.15",
+            "0.16",
+            "0.18",
+            "2",
+            "2.1",
+            "0.19",
+            "0.20",
+            "0.21",
+            "0.22",
+            "1",
+            "0.23"
+          ],
+          "note": "Raw/test dataset CSV (no `predicted_label` column). Pair it with a model file to run inference."
+        }
+      }
+    },
+    "saved_model.pb": {
+      "file": "saved_model.pb",
+      "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\saved_model.pb",
+      "sig": {
+        "size_bytes": 5600163,
+        "mtime_ns": 1796562179689151000
+      },
+      "cached_at": "2026-12-06 18:02:59",
+      "payload": {
+        "type": "model_inspected",
+        "file": "saved_model.pb",
+        "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\saved_model.pb",
+        "data": {
+          "file": "saved_model.pb",
+          "extension": ".pb",
+          "framework": "TensorFlow Frozen Graph / SavedModel Protobuf",
+          "category": "Deep Learning",
+          "size_mb": 5.3407,
+          "cpu_runnable_when_runtime_installed": true,
+          "dependencies": {
+            "target": ".pb",
+            "satisfied": true,
+            "installed": [
+              "tensorflow"
+            ],
+            "missing_pip": [],
+            "install_command": null,
+            "note": "All required packages are installed."
+          },
+          "details": {
+            "kind": "SavedModel",
+            "tags": [
+              "serve"
+            ],
+            "nodes": 414,
+            "has_variables_dir": false,
+            "input_signatures": {
+              "serving_default.input_19": [
+                -1,
+                -1
+              ],
+              "serving_default.input_20": [
+                -1,
+                -1
+              ],
+              "serving_default.input_21": [
+                -1,
+                -1
+              ]
+            },
+            "output_signatures": {
+              "serving_default.lambda_6_1": [
+                -1,
+                768
+              ],
+              "serving_default.keras_layer_6": [
+                -1,
+                -1,
+                768
+              ],
+              "serving_default.lambda_6": [
+                -1,
+                768
+              ]
+            },
+            "size_mb": 5.3407
+          },
+          "strengths": [
+            "TensorFlow SavedModel graph (414 nodes, tags=['serve']).",
+            "Inputs: {'serving_default.input_19': [-1, -1], 'serving_default.input_20': [-1, -1], 'serving_default.input_21': [-1, -1]} | Outputs: {'serving_default.lambda_6_1': [-1, 768], 'serving_default.keras_layer_6': [-1, -1, 768], 'serving_default.lambda_6': [-1, 768]}",
+            "Runtime ready on this system (`tensorflow` installed)."
+          ],
+          "weaknesses": [
+            "Missing `variables/` folder next to `saved_model.pb`: TensorFlow SavedModel stores trained weights inside `variables/`, so `saved_model.pb` alone cannot run inference."
+          ],
+          "tips": [
+            "Copy the `variables/` folder alongside `saved_model.pb` (into the same folder) AND provide matching inputs (e.g., an image folder or test CSV) to run it live."
+          ]
+        },
+        "ui_spec": {
+          "file": "saved_model.pb",
+          "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\saved_model.pb",
+          "extension": ".pb",
+          "ui_kind": "tabular",
+          "input_shape": null,
+          "feature_names": [],
+          "n_features": 4,
+          "class_names": [],
+          "ready_to_run": false,
+          "reason": "Missing sibling `variables/` folder."
+        },
+        "from_cache": false
+      }
+    },
+    "sample_fake_news_predictions.csv": {
+      "file": "sample_fake_news_predictions.csv",
+      "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\sample_fake_news_predictions.csv",
+      "sig": {
+        "size_bytes": 572,
+        "mtime_ns": 1797223823725580600
+      },
+      "cached_at": "2026-12-14 09:50:24",
+      "payload": {
+        "type": "pred_csv",
+        "file": "sample_fake_news_predictions.csv",
+        "path": "C:\\JuttX\\Ai\\Model Mind\\modelmind\\drop_models\\sample_fake_news_predictions.csv",
+        "data": {
+          "group_name": "sample_fake_news_predictions",
+          "project_name": "sample_fake_news_predictions.csv",
+          "mode": "Mode A (REAL + ESTIMATE)",
+          "modelmind_version": "main",
+          "data_type": "tabular",
+          "n_classes": 2,
+          "n_rows": 30,
+          "estimated_accuracy": 0.9241874779541442,
+          "mae_margin": 0.08224954396594847,
+          "estimate_range": [
+            0.8419379339881958,
+            1.0
+          ],
+          "verdict": "Average",
+          "real_metrics": {
+            "accuracy": 0.8666666666666667,
+            "precision_macro": 0.8666666666666667,
+            "recall_macro": 0.8666666666666667,
+            "f1_macro": 0.8666666666666667,
+            "confusion_matrix": [
+              [
+                13,
+                2
+              ],
+              [
+                2,
+                13
+              ]
+            ],
+            "labels": [
+              "fake",
+              "real"
+            ],
+            "per_class_report": {
+              "fake": {
+                "precision": 0.8666666666666667,
+                "recall": 0.8666666666666667,
+                "f1-score": 0.8666666666666667,
+                "support": 15.0
+              },
+              "real": {
+                "precision": 0.8666666666666667,
+                "recall": 0.8666666666666667,
+                "f1-score": 0.8666666666666667,
+                "support": 15.0
+              },
+              "accuracy": 0.8666666666666667,
+              "macro avg": {
+                "precision": 0.8666666666666667,
+                "recall": 0.8666666666666667,
+                "f1-score": 0.8666666666666667,
+                "support": 30.0
+              },
+              "weighted avg": {
+                "precision": 0.8666666666666667,
+                "recall": 0.8666666666666667,
+                "f1-score": 0.8666666666666667,
+                "support": 30.0
+              }
+            }
+          },
+          "signs": {
+            "n_classes": 2,
+            "data_type_text": 0,
+            "top_class_share": 0.5,
+            "balance": 1.0,
+            "conf_mean": 0.8273333333333335,
+            "conf_std": 0.1040866129168672,
+            "conf_low_share": 0.03333333333333333,
+            "entropy_mean": 0.6143076672259566
+          },
+          "top_influential_signs": [
+            [
+              "conf_mean",
+              0.39291388696092566
+            ],
+            [
+              "conf_low_share",
+              0.18433606825709925
+            ],
+            [
+              "balance",
+              0.15810856476482196
+            ],
+            [
+              "top_class_share",
+              0.0674719111994326
+            ]
+          ],
+          "strengths": [
+            "Predictions are well balanced across classes (balance=1.00).",
+            "Model makes decisive predictions (avg confidence=0.83, low-conf share=3%).",
+            "Healthy confidence variety (std=0.10): distinguishes easy vs hard samples."
+          ],
+          "weaknesses": [
+            "High prediction entropy (0.61): classes look confused/overlapping."
+          ],
+          "tips": [
+            "Classes look mixed up. Engineer stronger features, tune hyperparameters, or merge ambiguous classes."
+          ],
+          "calibration_gap": -0.03933333333333322,
+          "honesty_note": "Estimates can be off by about 8.2% on average (domain shift may increase error). This is not an official grade."
+        },
+        "from_cache": false
+      }
+    }
+  }
+}

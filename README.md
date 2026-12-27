@@ -1,0 +1,39 @@
+# ModelMind — A Model That Judges Other Models
+
+**Course:** Artificial Intelligence (3rd Semester, BS Computer Science, Section 5M)  
+**Group 3:** Muhammad Abdullah, M. Binya Amin, Abdul Mateen, Ali Hassan, Mudasar Ali
+
+ModelMind is an end-to-end **Meta-ML Model Evaluator, Universal Model Runner, Code Auditor, and Chatbot Quality Reviewer**:
+- **ModelMind-Light / Main / Extended:** Trained on 400+ practice models (tabular + text) to estimate accuracy from prediction behavior signs (`top_class_share`, `balance`, `conf_mean`, `conf_std`, `conf_low_share`, `entropy_mean`, `noise_stability`, `baseline_agreement`) with honest **Leave-One-Dataset-Out** error ranges (`+/- MAE`).
+- **Mode A vs Mode B:** Computes **REAL** metrics (Accuracy, Precision, Recall, Macro F1, Confusion Matrix) when `true_label` is provided, alongside ModelMind's **ESTIMATE**; or **ESTIMATE +/- MAE** when labels are hidden.
+- **Universal Model Runner (`src/model_runner.py` & `src/judge.py`):** Automatically loads saved `.pkl` / `.joblib` scikit-learn models (or optional HuggingFace text models) + test CSVs, runs inference + noisy perturbation checks, and outputs a full Report Card.
+- **Code & Pipeline Auditor (`src/code_auditor.py`):** Statically scans `.py` / `.ipynb` files for data leakage (`fit_transform` before `train_test_split`), missing splits, missing `random_state`, imbalanced metric traps, and hardcoded secrets.
+- **Non-Classification Quality Review (`src/quality_review.py`):** Evaluates Chatbots & Agentic AI on response consistency, answer length stability, out-of-scope refusal, confidence behavior, and speed — clearly labeled *"Quality review. This is NOT an accuracy score."*
+
+## Quick Start
+
+1. **Install dependencies (only `streamlit` if you don't have it yet):**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Train ModelMind from scratch (Step 1 → 2 → 3):**
+   ```bash
+   python src/01_run_practice_models.py
+   python src/02_make_signs.py
+   python src/03_train_modelmind.py
+   ```
+3. **Run the Streamlit Web Dashboard:**
+   ```bash
+   streamlit run src/app.py
+   ```
+4. **Judge any model, CSV, code file, or chatbot Q&A via CLI:**
+   ```bash
+   python src/judge.py --csv classmates/template_predictions.csv --data-type text --n-classes 2
+   python src/judge.py --model path/to/model.pkl --test-csv path/to/test.csv --data-type tabular --n-classes 3
+   python src/judge.py --code path/to/script_or_project_folder
+   python src/judge.py --qa path/to/chatbot_qa.csv
+   ```
+5. **Batch score all classmate files in `classmates/incoming/`:**
+   ```bash
+   python src/04_score_classmates.py
+   ```

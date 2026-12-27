@@ -1,0 +1,243 @@
+{
+  "n_practice_models": 611,
+  "n_datasets": 25,
+  "cutoffs": {
+    "weak_max": 0.7666666666666667,
+    "average_max": 0.9259259259259259
+  },
+  "class_counts": {
+    "Good": 207,
+    "Weak": 206,
+    "Average": 198
+  },
+  "calibration": {
+    "by_algo": {
+      "forest": -0.0989,
+      "knn": 0.0117,
+      "linsvm": -0.0432,
+      "logreg": -0.0423,
+      "nb": -0.0258,
+      "shallow_tree": 0.0539,
+      "svm": -0.0289,
+      "tree": 0.2352
+    },
+    "by_data_type": {
+      "tabular": 0.0239,
+      "text": -0.0788
+    },
+    "overconfident_share_gt_10pct": 0.1342062193126023
+  },
+  "versions": {
+    "light": {
+      "dummy_baseline_mae": 0.13722841682036535,
+      "regressor_comparison_gkf": {
+        "Linear (Ridge)": {
+          "gkf_mae_mean": 0.14977092279031395,
+          "gkf_mae_std": 0.06741031075933256,
+          "gkf_r2_mean": -0.9005951601794641
+        },
+        "RandomForestRegressor": {
+          "gkf_mae_mean": 0.14301754811824383,
+          "gkf_mae_std": 0.019040597611099365,
+          "gkf_r2_mean": -0.43629283057504137
+        },
+        "GradientBoostingRegressor": {
+          "gkf_mae_mean": 0.13321900440641438,
+          "gkf_mae_std": 0.013828999448950347,
+          "gkf_r2_mean": -0.24203185211429332
+        }
+      },
+      "lodo_mae": 0.14726906434435455,
+      "lodo_p90_error": 0.2790249572649577,
+      "lodo_mae_by_data_type": {
+        "tabular": 0.1760642819315284,
+        "text": 0.07939462288887333
+      },
+      "worst_datasets_mae": {
+        "tab_hard_bin": 0.1953,
+        "digits": 0.1964,
+        "wine": 0.2192,
+        "breast_cancer": 0.2476,
+        "tab_skew_tri": 0.3395
+      },
+      "classifier_holdout": {
+        "accuracy": 0.22941176470588234,
+        "precision_macro": 0.22095959595959594,
+        "recall_macro": 0.17105263157894737,
+        "f1_macro": 0.18077926062279492,
+        "confusion_matrix": [
+          [
+            29,
+            19,
+            28
+          ],
+          [
+            42,
+            10,
+            24
+          ],
+          [
+            17,
+            1,
+            0
+          ]
+        ],
+        "labels": [
+          "Weak",
+          "Average",
+          "Good"
+        ]
+      },
+      "feature_importances": {
+        "n_classes": 0.20363211733502,
+        "data_type_text": 0.04053668464034776,
+        "top_class_share": 0.17813017650447158,
+        "balance": 0.5777010215201606
+      }
+    },
+    "main": {
+      "dummy_baseline_mae": 0.13722841682036535,
+      "regressor_comparison_gkf": {
+        "Linear (Ridge)": {
+          "gkf_mae_mean": 0.09153741891891595,
+          "gkf_mae_std": 0.03399312941393931,
+          "gkf_r2_mean": 0.35314917211622804
+        },
+        "RandomForestRegressor": {
+          "gkf_mae_mean": 0.0712762949179779,
+          "gkf_mae_std": 0.004965021146518257,
+          "gkf_r2_mean": 0.5974447134058136
+        },
+        "GradientBoostingRegressor": {
+          "gkf_mae_mean": 0.07030673668592664,
+          "gkf_mae_std": 0.007558563455145911,
+          "gkf_r2_mean": 0.6265903770811752
+        }
+      },
+      "lodo_mae": 0.07059101142079315,
+      "lodo_p90_error": 0.168890370584582,
+      "lodo_mae_by_data_type": {
+        "tabular": 0.08224954396594847,
+        "text": 0.04311018470721274
+      },
+      "worst_datasets_mae": {
+        "tab_overlap_tri": 0.1036,
+        "wine": 0.1083,
+        "digits": 0.1307,
+        "tab_quad_hard": 0.1327,
+        "tab_six_hard": 0.1359
+      },
+      "classifier_holdout": {
+        "accuracy": 0.5117647058823529,
+        "precision_macro": 0.38332752005580745,
+        "recall_macro": 0.3815789473684211,
+        "f1_macro": 0.37801631601545727,
+        "confusion_matrix": [
+          [
+            39,
+            31,
+            6
+          ],
+          [
+            19,
+            48,
+            9
+          ],
+          [
+            3,
+            15,
+            0
+          ]
+        ],
+        "labels": [
+          "Weak",
+          "Average",
+          "Good"
+        ]
+      },
+      "feature_importances": {
+        "n_classes": 0.05227973890178389,
+        "data_type_text": 0.042778050709726255,
+        "top_class_share": 0.0674719111994326,
+        "balance": 0.15810856476482196,
+        "conf_mean": 0.39291388696092566,
+        "conf_std": 0.06002027601425972,
+        "conf_low_share": 0.18433606825709925,
+        "entropy_mean": 0.042091503191950645
+      }
+    },
+    "extended": {
+      "dummy_baseline_mae": 0.13722841682036535,
+      "regressor_comparison_gkf": {
+        "Linear (Ridge)": {
+          "gkf_mae_mean": 0.0720608105330399,
+          "gkf_mae_std": 0.026043374603552265,
+          "gkf_r2_mean": 0.4127205858369491
+        },
+        "RandomForestRegressor": {
+          "gkf_mae_mean": 0.05628138433169148,
+          "gkf_mae_std": 0.00855933666597224,
+          "gkf_r2_mean": 0.7486187379692443
+        },
+        "GradientBoostingRegressor": {
+          "gkf_mae_mean": 0.05534360994028322,
+          "gkf_mae_std": 0.00692480806944321,
+          "gkf_r2_mean": 0.7516057863942701
+        }
+      },
+      "lodo_mae": 0.0562085617650726,
+      "lodo_p90_error": 0.13340420227920224,
+      "lodo_mae_by_data_type": {
+        "tabular": 0.06429876400951966,
+        "text": 0.03713879933173311
+      },
+      "worst_datasets_mae": {
+        "tab_highdim_bin": 0.0892,
+        "tab_hard_bin": 0.0946,
+        "digits": 0.0989,
+        "tab_quad_hard": 0.1101,
+        "tab_six_hard": 0.1277
+      },
+      "classifier_holdout": {
+        "accuracy": 0.7647058823529411,
+        "precision_macro": 0.7235254425656903,
+        "recall_macro": 0.7821637426900585,
+        "f1_macro": 0.7443292574871522,
+        "confusion_matrix": [
+          [
+            63,
+            13,
+            0
+          ],
+          [
+            13,
+            52,
+            11
+          ],
+          [
+            0,
+            3,
+            15
+          ]
+        ],
+        "labels": [
+          "Weak",
+          "Average",
+          "Good"
+        ]
+      },
+      "feature_importances": {
+        "n_classes": 0.021771577283828714,
+        "data_type_text": 0.027342717411448957,
+        "top_class_share": 0.02433385429338419,
+        "balance": 0.04769552740518389,
+        "conf_mean": 0.1989240485248816,
+        "conf_std": 0.02105350328703502,
+        "conf_low_share": 0.09278914810366395,
+        "entropy_mean": 0.02157563227590488,
+        "noise_stability": 0.04040914079149238,
+        "baseline_agreement": 0.5041048506231763
+      }
+    }
+  }
+}
