@@ -24,7 +24,9 @@ from chatbot_agent import ModelMindChatbot
 from code_auditor import audit_code_text
 from dependency_manager import install_packages
 from ipynb_analyzer import run_ipynb, understand_ipynb
+from mindy_assistant import answer_mindy
 from nl2code_engine import execute_generated_python
+from nsl_kdd import format_nsl_kdd_report, load_nsl_kdd_csv, train_nsl_kdd
 from model_formats import ALL_MODEL_EXTENSIONS, MODEL_FORMAT_REGISTRY
 from model_runner import (
     evaluate_predictions,
@@ -427,7 +429,7 @@ st.markdown(
     <div class="neu-header">
         <div>
             <p class="neu-title">ModelMind</p>
-            <p class="neu-sub">Evaluate models, analyze notebooks, audit code, and generate Python with AI</p>
+            <p class="neu-sub">Evaluate models, test NSL-KDD, download reports, and ask MINDY</p>
         </div>
         <div class="neu-pill"><span class="neu-dot"></span>Section 5M &bull; Group 3</div>
     </div>
@@ -450,6 +452,13 @@ if "chat_history" not in st.session_state:
             "content": "Welcome to **ModelMind**. Ask a question in English or Roman Urdu, or drop an `.ipynb`, `.py`, `.pkl`, or `.csv` file on the left to analyze it.",
             "python_code": None,
             "intent": None,
+        }
+    ]
+if "mindy_history" not in st.session_state:
+    st.session_state.mindy_history = [
+        {
+            "role": "assistant",
+            "content": "Hi, I’m **MINDY**. I can guide you through ModelMind, NSL-KDD testing, reports, and trained models.",
         }
     ]
 
@@ -531,8 +540,8 @@ def _render_audit_ui(audit: dict):
     _neu_list_card("Recommended Fixes", audit["tips"])
 
 
-tab_chat, tab_judge, tab_audit, tab_val, tab_help = st.tabs(
-    ["Drop & Chat", "Judge Model", "Code Audit", "Validation", "Help"]
+tab_chat, tab_judge, tab_nsl, tab_mindy, tab_audit, tab_val, tab_help = st.tabs(
+    ["Drop & Chat", "Judge Model", "NSL-KDD Lab", "MINDY", "Code Audit", "Validation", "Help"]
 )
 
 with tab_chat:
@@ -717,6 +726,166 @@ with tab_chat:
                 "intent": f"{res_rich.get('intent')} ({res_rich.get('confidence', 0):.0%})",
             })
             st.rerun()
+
+with tab_nsl:
+    st.markdown('<div class="neu-card-title">NSL-KDD intrusion detection</div>', unsafe_allow_html=True)
+    st.caption("Train a Random Forest and download its results. The bundled train file is evaluated with a reproducible holdout, not KDDTest+.")
+    source_choice = st.radio(
+        "Dataset",
+        ["Bundled NSL-KDD dataset", "Upload NSL-KDD CSV"],
+        horizontal=True,
+        key="nsl_dataset_source",
+    )
+    uploaded_nsl = None
+    if source_choice == "Upload NSL-KDD CSV":
+        uploaded_nsl = st.file_uploader("Choose an NSL-KDD CSV", type=["csv"], key="nsl_kdd_upload")
+    elif not (DROP_DIR / "NSL_KDD_Train.csv").exists():
+        st.warning("The bundled dataset is unavailable. Upload an NSL-KDD CSV to continue.")
+
+    settings = st.columns([1.35, 1.25, 0.8])
+    with settings[0]:
+        nsl_target_mode = st.selectbox(
+            "Prediction target",
+            ["Binary (normal vs attack)", "Attack family (5 classes)"],
+            key="nsl_target_mode",
+        )
+    with settings[1]:
+        nsl_row_limit = st.select_slider(
+            "Maximum rows",
+            options=[5000, 10000, 25000, 50000, 80000, 125000],
+            value=25000,
+            key="nsl_row_limit",
+        )
+    with settings[2]:
+        nsl_test_fraction = st.selectbox(
+            "Test split",
+            [0.2, 0.25, 0.3],
+            index=0,
+            format_func=lambda value: f"{value:.0%}",
+            key="nsl_test_fraction",
+        )
+
+    run_nsl = st.button(
+        "Train and evaluate",
+        type="primary",
+        disabled=source_choice == "Upload NSL-KDD CSV" and uploaded_nsl is None,
+        key="run_nsl_kdd",
+    )
+    if run_nsl:
+        try:
+            if source_choice == "Bundled NSL-KDD dataset":
+                dataset_path = DROP_DIR / "NSL_KDD_Train.csv"
+                nsl_bytes = dataset_path.read_bytes()
+                dataset_name = dataset_path.name
+            else:
+                nsl_bytes = uploaded_nsl.getvalue()
+                dataset_name = uploaded_nsl.name
+            with st.spinner("Training and testing the NSL-KDD detector..."):
+                nsl_features, nsl_labels = load_nsl_kdd_csv(nsl_bytes)
+                nsl_result = train_nsl_kdd(
+                    nsl_features,
+                    nsl_labels,
+                    target_mode=nsl_target_mode,
+                    max_rows=nsl_row_limit,
+                    test_fraction=nsl_test_fraction,
+                )
+            nsl_result["dataset_name"] = dataset_name
+            nsl_result["dataset_rows"] = len(nsl_labels)
+            st.session_state.nsl_kdd_result = nsl_result
+            st.success(f"Evaluation complete on {dataset_name}.")
+        except Exception as exc:
+            st.error(f"NSL-KDD evaluation failed: {exc}")
+
+    nsl_result = st.session_state.get("nsl_kdd_result")
+    if nsl_result:
+        st.caption(
+            f"{nsl_result.get('dataset_name', 'NSL-KDD CSV')} · {nsl_result['sampled_rows']:,} sampled rows · "
+            f"{nsl_result['train_rows']:,} train / {nsl_result['test_rows']:,} test · seed 42"
+        )
+        metric_cols = st.columns(5 if "attack_recall" in nsl_result else 4)
+        metric_cols[0].metric("Accuracy", f"{nsl_result['accuracy']:.1%}")
+        metric_cols[1].metric("Macro precision", f"{nsl_result['precision_macro']:.1%}")
+        metric_cols[2].metric("Macro recall", f"{nsl_result['recall_macro']:.1%}")
+        metric_cols[3].metric("Macro F1", f"{nsl_result['f1_macro']:.1%}")
+        if "attack_recall" in nsl_result:
+            metric_cols[4].metric("Attack recall", f"{nsl_result['attack_recall']:.1%}")
+
+        result_left, result_right = st.columns(2, gap="large")
+        with result_left:
+            st.markdown("**Confusion matrix**")
+            st.dataframe(nsl_result["confusion_matrix"], use_container_width=True)
+            st.markdown("**Per-class scores**")
+            class_rows = [
+                {
+                    "Class": name,
+                    "Precision": nsl_result["classification_report"][name]["precision"],
+                    "Recall": nsl_result["classification_report"][name]["recall"],
+                    "F1": nsl_result["classification_report"][name]["f1-score"],
+                    "Rows": int(nsl_result["classification_report"][name]["support"]),
+                }
+                for name in nsl_result["class_names"]
+            ]
+            st.dataframe(pd.DataFrame(class_rows), use_container_width=True, hide_index=True)
+        with result_right:
+            st.markdown("**Leading features**")
+            st.bar_chart(nsl_result["feature_importance"].set_index("Feature")["Importance"])
+            st.caption("Feature importance shows which inputs the fitted forest used most in this evaluation.")
+
+        report_md = format_nsl_kdd_report(nsl_result)
+        export_cols = st.columns(3)
+        with export_cols[0]:
+            st.download_button(
+                "Download report (.md)",
+                data=report_md,
+                file_name="nsl_kdd_report.md",
+                mime="text/markdown",
+                use_container_width=True,
+            )
+        with export_cols[1]:
+            st.download_button(
+                "Download predictions (.csv)",
+                data=nsl_result["predictions"].to_csv(index=False).encode("utf-8"),
+                file_name="nsl_kdd_test_predictions.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+        with export_cols[2]:
+            st.download_button(
+                "Download trained model (.joblib)",
+                data=nsl_result["model_bytes"],
+                file_name="mindy_nsl_kdd_detector.joblib",
+                mime="application/octet-stream",
+                use_container_width=True,
+            )
+
+with tab_mindy:
+    st.markdown('<div class="neu-card-title">MINDY · ModelMind assistant</div>', unsafe_allow_html=True)
+    st.caption("App-only guidance for ModelMind, NSL-KDD testing, reports, and model downloads.")
+    quick_cols = st.columns(4)
+    mindy_quick_prompts = [
+        ("Test NSL-KDD", "How do I test NSL-KDD?"),
+        ("Create a model", "Can this app train an AI model?"),
+        ("Get reports", "What reports can I download?"),
+        ("My results", "Explain my latest test results"),
+    ]
+    selected_mindy_prompt = None
+    for col, (label, prompt_text) in zip(quick_cols, mindy_quick_prompts):
+        if col.button(label, use_container_width=True, key=f"mindy_quick_{label}"):
+            selected_mindy_prompt = prompt_text
+
+    mindy_chat_box = st.container(height=440, border=True)
+    with mindy_chat_box:
+        for message in st.session_state.mindy_history:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
+
+    mindy_prompt = st.chat_input("Ask MINDY about ModelMind or NSL-KDD", key="mindy_chat_input")
+    active_mindy_query = selected_mindy_prompt or mindy_prompt
+    if active_mindy_query:
+        st.session_state.mindy_history.append({"role": "user", "content": active_mindy_query})
+        mindy_response = answer_mindy(active_mindy_query, st.session_state.get("nsl_kdd_result"))
+        st.session_state.mindy_history.append({"role": "assistant", "content": mindy_response["reply"]})
+        st.rerun()
 
 with tab_judge:
     c1, c2, c3, c4 = st.columns([1.6, 0.85, 0.65, 0.9])
@@ -1134,14 +1303,22 @@ with tab_help:
         )
     with h2:
         _neu_list_card(
-            "3. Audit code and review validation",
+            "3. NSL-KDD and MINDY",
+            [
+                "<b>NSL-KDD Lab:</b> Train and test a binary or attack-family Random Forest using the bundled or an uploaded dataset.",
+                "<b>Download:</b> Export a Markdown report, test predictions CSV, and fitted <code>.joblib</code> model.",
+                "<b>MINDY:</b> Ask the in-app assistant about ModelMind features and the latest NSL-KDD results.",
+            ],
+        )
+        _neu_list_card(
+            "4. Audit code and review validation",
             [
                 "<b>Code audit:</b> Checks Python files and notebooks for data leakage, missing train/test splits, metric blind spots, and hardcoded secrets. Results include a score from 0 to 100.",
                 "<b>Validation:</b> View leave-one-dataset-out results, baseline comparisons, feature importance, calibration, and the anonymous leaderboard.",
             ],
         )
         _neu_list_card(
-            "4. Example Chat Prompts (English & Roman Urdu)",
+            "5. Example Chat Prompts (English & Roman Urdu)",
             [
                 "<code>show top 5 best models</code>",
                 "<code>show top 3 weakest text models</code>",

@@ -9,10 +9,18 @@ ModelMind is an end-to-end **Meta-ML Model Evaluator, Universal Model Runner, Co
 - **Universal Model Runner (`src/model_runner.py` & `src/judge.py`):** Automatically loads saved `.pkl` / `.joblib` scikit-learn models (or optional HuggingFace text models) + test CSVs, runs inference + noisy perturbation checks, and outputs a full Report Card.
 - **Code & Pipeline Auditor (`src/code_auditor.py`):** Statically scans `.py` / `.ipynb` files for data leakage (`fit_transform` before `train_test_split`), missing splits, missing `random_state`, imbalanced metric traps, and hardcoded secrets.
 - **Non-Classification Quality Review (`src/quality_review.py`):** Evaluates Chatbots & Agentic AI on response consistency, answer length stability, out-of-scope refusal, confidence behavior, and speed — clearly labeled *"Quality review. This is NOT an accuracy score."*
+- **NSL-KDD Lab:** Trains and evaluates a Random Forest intrusion detector on the bundled or uploaded NSL-KDD CSV, with binary or attack-family labels. Exports a holdout report, predictions, and a fitted `.joblib` model.
+- **MINDY:** An app-scoped assistant with a local intent model for ModelMind help and NSL-KDD result explanations. It does not require an external LLM API key.
+
+## NSL-KDD and MINDY
+
+Open **NSL-KDD Lab** to train on the bundled `drop_models/NSL_KDD_Train.csv` or upload another NSL-KDD CSV. Choose binary attack detection or the five attack families, set the row limit and holdout size, and select **Train and evaluate**. The app shows accuracy, macro precision/recall/F1, a confusion matrix, per-class scores, and leading features. Download the Markdown report, test predictions CSV, or fitted model. The bundled file is the training split, so its default score comes from a reproducible holdout, not the separate KDDTest+ benchmark.
+
+Open **MINDY** for app-only help. After a dataset run, MINDY can summarize the current evaluation. Its local intent classifier runs inside the app and does not need an API key.
 
 ## Quick Start
 
-1. **Install dependencies (only `streamlit` if you don't have it yet):**
+1. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
