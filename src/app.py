@@ -587,7 +587,7 @@ with tab_chat:
         loaded_items = list(st.session_state.bot.last_analyses.items())
         st.markdown(f'<div class="neu-card-title" style="margin-top:0.85rem;">Cached Models ({len(loaded_items)})</div>', unsafe_allow_html=True)
         if not loaded_items:
-        st.caption("No cached models yet. Upload a file or scan a folder.")
+            st.caption("No cached models yet. Upload a file or scan a folder.")
         else:
             for m_idx, (m_name, m_item) in enumerate(loaded_items):
                 badge = st.session_state.bot.get_short_badge(m_item)
