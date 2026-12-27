@@ -24,7 +24,7 @@ from chatbot_agent import ModelMindChatbot
 from code_auditor import audit_code_text
 from dependency_manager import install_packages
 from ipynb_analyzer import run_ipynb, understand_ipynb
-from mindy_assistant import answer_mindy, mindy_settings
+from mindy_assistant import answer_mindy, mindy_provider_configs, mindy_settings
 from nl2code_engine import execute_generated_python
 from nsl_kdd import format_nsl_kdd_report, load_nsl_kdd_csv, train_nsl_kdd
 from model_formats import ALL_MODEL_EXTENSIONS, MODEL_FORMAT_REGISTRY
@@ -862,14 +862,29 @@ with tab_mindy:
     st.markdown('<div class="neu-card-title">MINDY · ModelMind assistant</div>', unsafe_allow_html=True)
     st.caption("Chat about anything, or ask MINDY about ModelMind, NSL-KDD, reports, and your results.")
     try:
-        mindy_config = mindy_settings(st.secrets)
+        mindy_configs = mindy_provider_configs(st.secrets)
     except Exception:
-        mindy_config = mindy_settings()
-    if mindy_config["api_key"]:
-        st.success(f"General chat is on · {mindy_config['model']}")
+        mindy_configs = {}
+    if mindy_configs:
+        provider_names = list(mindy_configs)
+        if len(provider_names) > 1:
+            try:
+                preferred_provider = mindy_settings(st.secrets).get("provider")
+            except Exception:
+                preferred_provider = None
+            preferred_index = next(
+                (index for index, name in enumerate(provider_names) if mindy_configs[name]["provider"] == preferred_provider),
+                0,
+            )
+            selected_provider = st.selectbox("AI provider", provider_names, index=preferred_index, key="mindy_provider_choice")
+        else:
+            selected_provider = provider_names[0]
+        mindy_config = mindy_configs[selected_provider]
+        st.success(f"General chat is on · {selected_provider} · {mindy_config['model']}")
         st.caption("Your chat messages are sent to the AI provider configured by the app owner.")
     else:
-        st.info("General chat needs an AI provider key. The app owner can enable it in Streamlit app Settings → Secrets with `OPENAI_API_KEY`.")
+        mindy_config = mindy_settings()
+        st.info("Add `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `MINDY_API_KEY` in Streamlit Settings → Secrets to enable general chat.")
     quick_cols = st.columns(4)
     mindy_quick_prompts = [
         ("Say hello", "Hi MINDY, how are you today?"),
