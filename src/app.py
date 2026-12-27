@@ -598,7 +598,7 @@ with tab_chat:
                         unsafe_allow_html=True,
                     )
                 with r2:
-            if st.button("Details", key=f"ask_cached_{m_idx}_{m_name}", use_container_width=True):
+                    if st.button("Details", key=f"ask_cached_{m_idx}_{m_name}", use_container_width=True):
                         rep_md = st.session_state.bot.format_analysis_reply(m_item)
                         st.session_state.chat_history.append({"role": "user", "content": f"Show saved info for {m_name}", "python_code": None, "intent": None})
                         st.session_state.chat_history.append({"role": "assistant", "content": rep_md, "python_code": None, "intent": "cached_lookup (100%)"})
