@@ -103,6 +103,18 @@ def _local_answer(question: str, latest_result: dict | None) -> dict:
             "intent": "general_education",
             "confidence": 1.0,
         }
+    if "weather" in normalized.split():
+        if any(term in normalized for term in ("what is weather", "how does weather", "explain weather")):
+            return {
+                "reply": "Weather is the short-term state of the atmosphere, including temperature, wind, clouds, and precipitation. Were you asking about how it forms or about a local forecast?",
+                "intent": "general_education",
+                "confidence": 1.0,
+            }
+        return {
+            "reply": "Do you mean today’s forecast or how weather works? I can explain weather patterns, but live forecasts aren’t connected in this app yet.",
+            "intent": "general_followup",
+            "confidence": 1.0,
+        }
     if any(phrase in normalized for phrase in ("how are you", "how's your day", "how is your day", "are you doing well")):
         return {
             "reply": "I’m doing well, thanks for asking! How are you doing?",
