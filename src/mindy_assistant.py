@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from functools import lru_cache
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -93,19 +94,69 @@ def _current_results(result: dict | None) -> str:
 
 
 def _local_answer(question: str, latest_result: dict | None) -> dict:
-    model = _intent_model()
-    probabilities = model.predict_proba([question])[0]
-    best = int(probabilities.argmax())
-    intent = str(model.classes_[best])
-    confidence = float(probabilities[best])
-    low = question.lower()
+    normalized = re.sub(r"[^a-z0-9\s'-]", " ", question.lower())
+    normalized = re.sub(r"\s+", " ", normalized).strip()
 
-    if any(term in low for term in ("nsl-kdd", "nsl kdd", "intrusion", "network attack", "attack traffic")):
-        intent = "nsl_kdd"
-    elif any(term in low for term in ("report", "confusion matrix", "classification metrics", "export results")):
-        intent = "report"
-    elif any(term in low for term in ("accuracy", "macro f1", "latest result", "latest score", "how did the model perform")):
-        intent = "results"
+    if "sex" in normalized.split() or "sexual" in normalized.split():
+        return {
+            "reply": "Sex can mean biological traits or sexual activity. Are you asking about sex education, consent and relationships, or sexual health?",
+            "intent": "general_education",
+            "confidence": 1.0,
+        }
+    if any(phrase in normalized for phrase in ("how are you", "how's your day", "how is your day", "are you doing well")):
+        return {
+            "reply": "I’m doing well, thanks for asking! How are you doing?",
+            "intent": "smalltalk",
+            "confidence": 1.0,
+        }
+    if normalized in {"hi", "hello", "hey", "hiya", "good morning", "good afternoon", "good evening"}:
+        return {"reply": "Hi! Good to see you. What’s on your mind?", "intent": "smalltalk", "confidence": 1.0}
+    if any(phrase in normalized for phrase in ("thank you", "thanks", "thx")):
+        return {"reply": "You’re welcome!", "intent": "smalltalk", "confidence": 1.0}
+    if normalized in {"bye", "goodbye", "see you", "see ya"}:
+        return {"reply": "See you later! Come back whenever you want to chat.", "intent": "smalltalk", "confidence": 1.0}
+    if "joke" in normalized.split():
+        return {
+            "reply": "Why did the computer go to the doctor? It had a virus. Want another one?",
+            "intent": "smalltalk",
+            "confidence": 1.0,
+        }
+
+    app_markers = (
+        "modelmind", "nsl", "intrusion", "network attack", "attack traffic", "attack detection", "report", "confusion matrix",
+        "macro f1", "precision", "recall", "accuracy", "trained model", "joblib", "classifier", "csv", "notebook",
+        "python code", "audit", "upload a model", "compare models", "this app", "these results", "latest results",
+        "latest test", "how do i use", "features of the app", "what can this app do",
+    )
+    if not any(marker in normalized for marker in app_markers):
+        return {
+            "reply": (
+                "That’s a general topic. I can chat about it when the app’s AI provider is connected, but that connection isn’t set up yet. "
+                "For now, I can help with ModelMind and NSL-KDD questions."
+            ),
+            "intent": "general",
+            "confidence": 0.0,
+        }
+
+    explicit_intent = None
+    if any(term in normalized for term in ("nsl-kdd", "nsl kdd", "intrusion", "network attack", "attack traffic", "attack detection")):
+        explicit_intent = "nsl_kdd"
+    elif any(term in normalized for term in ("report", "confusion matrix", "classification metrics", "export results")):
+        explicit_intent = "report"
+    elif any(term in normalized for term in ("accuracy", "macro f1", "latest result", "latest score", "how did the model perform")):
+        explicit_intent = "results"
+
+    if explicit_intent:
+        intent = explicit_intent
+        confidence = 1.0
+    else:
+        model = _intent_model()
+        probabilities = model.predict_proba([question])[0]
+        best = int(probabilities.argmax())
+        intent = str(model.classes_[best])
+        confidence = float(probabilities[best])
+        if confidence < 0.35:
+            intent = "general"
 
     responses = {
         "nsl_kdd": (
@@ -130,8 +181,6 @@ def _local_answer(question: str, latest_result: dict | None) -> dict:
             "and I can help with this app’s models, reports, and NSL-KDD results."
         ),
     }
-    if confidence < 0.2 and intent not in ("nsl_kdd", "report", "results"):
-        intent = "general"
     reply = responses.get(
         intent,
         "General AI chat is not connected yet. The app owner needs to add `OPENAI_API_KEY` in Streamlit app settings under **Settings → Secrets**. "
