@@ -17,7 +17,7 @@ def _file_signature(path: Path) -> dict:
     if path.is_file():
         st = path.stat()
         return {"size_bytes": int(st.st_size), "mtime_ns": int(st.st_mtime_ns)}
-    # Directory (e.g., .mlpackage or SavedModel dir)
+    
     files = [f for f in path.rglob("*") if f.is_file()]
     total_sz = sum(int(f.stat().st_size) for f in files)
     max_mt = max((int(f.stat().st_mtime_ns) for f in files), default=0)
@@ -68,7 +68,7 @@ def save_cached_analysis(path: str | Path, payload: dict) -> dict:
     p = Path(path).resolve()
     store = _read_store()
     safe_payload = _make_json_safe(payload)
-    # Remove large cleaned_script body from disk cache if huge, keep summary/audit
+    
     if safe_payload.get("type") == "ipynb" and isinstance(safe_payload.get("data"), dict):
         safe_payload["data"].pop("cleaned_script", None)
 
@@ -103,7 +103,7 @@ def remove_cached_analysis(filename_or_key: str) -> bool:
         del models[filename_or_key]
         _write_store(store)
         return True
-    # Case-insensitive fallback
+    
     for k in list(models.keys()):
         if k.lower() == filename_or_key.lower():
             del models[k]

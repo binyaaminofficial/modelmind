@@ -90,7 +90,7 @@ def run_saved_sklearn_model(
         ids = np.arange(1, len(X_test) + 1)
         X_infer = X_test
 
-    # Match expected feature names if model exposes feature_names_in_
+    
     if hasattr(model, "feature_names_in_"):
         expected = list(model.feature_names_in_)
         missing = [c for c in expected if c not in X_infer.columns]
@@ -114,7 +114,7 @@ def run_saved_sklearn_model(
     if data_type == "text":
         pred_df["input"] = X_infer.iloc[:, 0].astype(str).values
 
-    # Perturbed run for Extended Level 2 signs
+    
     X_noisy_df = _make_noisy_copy(X_infer, data_type=data_type)
     X_noisy_in = X_noisy_df.iloc[:, 0].fillna("").astype(str) if data_type == "text" and X_noisy_df.shape[1] == 1 else X_noisy_df
     noisy_preds = model.predict(X_noisy_in)
@@ -198,7 +198,7 @@ def run_image_classification_model(
     except ImportError as exc:
         raise ImportError("Image classification requires `pillow` (`pip install pillow`).") from exc
 
-    # Infer true_label if images are organized in class subfolders
+    
     has_subfolders = any(p.parent != img_root for p in image_files)
     true_labels = [p.parent.name for p in image_files] if has_subfolders else None
     if class_names is None and has_subfolders:
@@ -309,7 +309,7 @@ def run_onnx_tabular_model(
     raw_out = outputs[0]
     if raw_out.ndim == 2 and raw_out.shape[1] > 1:
         preds = raw_out.argmax(axis=1)
-        # Softmax if not already probabilities
+        
         exp_o = np.exp(raw_out - raw_out.max(axis=1, keepdims=True))
         probs = exp_o / exp_o.sum(axis=1, keepdims=True)
         conf = probs.max(axis=1)
@@ -512,7 +512,7 @@ def evaluate_predictions(
     est_acc = float(np.clip(bundle["reg"].predict(row)[0], 0.0, 1.0))
     verdict = str(bundle["clf"].predict(row)[0])
 
-    # Choose data-type-specific MAE if available, else overall MAE
+    
     mae = float(bundle.get(f"{data_type}_mae") or bundle["mae"])
 
     mode = "Mode B (ESTIMATE only)"
@@ -536,7 +536,7 @@ def evaluate_predictions(
 
     diag = make_diagnostics(signs, real_accuracy=real_acc, df=df)
 
-    # Top contributing signs from regressor feature importances
+    
     fi = bundle.get("feature_importances", {})
     top_signs = sorted(fi.items(), key=lambda x: x[1], reverse=True)[:4]
 

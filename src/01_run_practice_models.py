@@ -66,7 +66,7 @@ TEXT_ALGOS = {
 def build_tabular_datasets() -> dict:
     datasets = {}
 
-    # 1. Built-in scikit-learn datasets
+    
     for name, loader in [
         ("iris", load_iris),
         ("wine", load_wine),
@@ -76,7 +76,7 @@ def build_tabular_datasets() -> dict:
         data = loader()
         datasets[name] = (np.asarray(data.data, dtype=float), np.asarray(data.target))
 
-    # 2. Custom CSVs from data/raw/tabular/
+    
     if RAW_TABULAR.exists():
         for csv_path in sorted(RAW_TABULAR.glob("*.csv")):
             df = pd.read_csv(csv_path).dropna()
@@ -86,7 +86,7 @@ def build_tabular_datasets() -> dict:
             if len(X_df) >= 60 and len(np.unique(y_arr)) >= 2:
                 datasets[f"raw_{csv_path.stem}"] = (X_df.values.astype(float), y_arr)
 
-    # 3. Diverse synthetic tabular benchmarks (easy, medium, imbalanced, noisy, multi-class)
+    
     configs = [
         ("tab_easy_bin", dict(n_samples=600, n_features=10, n_informative=6, n_classes=2, class_sep=1.8, flip_y=0.01)),
         ("tab_med_bin", dict(n_samples=700, n_features=14, n_informative=6, n_classes=2, class_sep=1.0, flip_y=0.05)),
@@ -139,7 +139,7 @@ def _generate_synthetic_text_dataset(vocab_by_class: dict[str, list[str]], share
 def build_text_datasets() -> dict:
     datasets = {}
 
-    # 1. Custom CSVs in data/raw/text/
+    
     if RAW_TEXT.exists():
         for csv_path in sorted(RAW_TEXT.glob("*.csv")):
             df = pd.read_csv(csv_path).dropna()
@@ -148,7 +148,7 @@ def build_text_datasets() -> dict:
             if len(df) >= 80:
                 datasets[f"raw_{csv_path.stem}"] = (df[text_col].astype(str).tolist(), df[target_col].astype(str).values)
 
-    # 2. Seven diverse domain text datasets (Fake News, Sentiment, Spam, Resume-to-Job, Support, Health, News Topic)
+    
     filler = ["system", "today", "report", "user", "update", "people", "new", "time", "check", "online", "message", "data"]
     domain_specs = [
         (
@@ -270,7 +270,7 @@ def _run_and_record(
         }
     ).to_csv(NOISY_DIR / f"{model_id}.csv", index=False)
 
-    # Compute Level 2 baseline agreement directly from X_te vs model predictions
+    
     y_pred_series = pd.Series(pred).astype(str)
     if y_pred_series.nunique() < 2 or y_pred_series.value_counts().min() < 2:
         baseline_agreement = 1.0 if y_pred_series.nunique() == 1 else 0.5
@@ -327,7 +327,7 @@ def main():
                     clone(algo), X_tr, y_tr, X_te, y_te, X_te_noisy, results,
                 )
 
-            # Deliberately weaker variant on seed 0 (small subset + label noise) to teach ModelMind weak models
+            
             if seed == 0 and len(X_tr) >= 120:
                 sub_n = max(40, int(0.18 * len(X_tr)))
                 idx_sub = rng.choice(len(X_tr), size=sub_n, replace=False)
@@ -364,7 +364,7 @@ def main():
                     clone(algo), X_tr, y_tr, X_te, y_te, X_te_noisy, results,
                 )
 
-            # Deliberately weaker text variants (tiny slice + heavy label noise + shallow tree)
+            
             if seed in (0, 1) and len(tx_tr) >= 100:
                 sub_n = max(25, int(0.07 * len(tx_tr)))
                 idx_sub = rng.choice(len(tx_tr), size=sub_n, replace=False)

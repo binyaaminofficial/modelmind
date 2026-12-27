@@ -66,7 +66,7 @@ def understand_ipynb(ipynb_path: str | Path) -> dict:
     cleaned_script = "\n\n".join(_clean_cell_source(c) for _, c in code_cells)
     code_audit = audit_code_text(cleaned_script, filename=path.name)
 
-    # Extract imports, estimators, file paths, and task domain
+    
     imports = set()
     calls = set()
     file_refs = []
@@ -100,7 +100,7 @@ def understand_ipynb(ipynb_path: str | Path) -> dict:
     if any(h.lower() in combined_text for h in TABULAR_HINTS) or not detected_domains:
         detected_domains.append("Tabular / Classic ML")
 
-    # Detect existing saved outputs inside notebook cells (if user already ran it)
+    
     printed_outputs = []
     for cell in cells:
         if cell.get("cell_type") == "code":
@@ -116,7 +116,7 @@ def understand_ipynb(ipynb_path: str | Path) -> dict:
                         if txt.strip():
                             printed_outputs.append(txt.strip())
 
-    # Look for accuracy / f1 / mae numbers already recorded in notebook outputs
+    
     reported_scores = re.findall(
         r"(accuracy|f1|precision|recall|mae|r2|auc|loss)\s*[:=]\s*([0-9]*\.?[0-9]+%?)",
         "\n".join(printed_outputs),

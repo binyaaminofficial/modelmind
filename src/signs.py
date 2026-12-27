@@ -132,7 +132,7 @@ def make_diagnostics(signs: dict, real_accuracy: float | None = None, df: pd.Dat
     base_agree = signs.get("baseline_agreement")
     n_classes = signs.get("n_classes", 2)
 
-    # Strengths
+    
     if balance >= 0.85 and top_share <= 0.70:
         strengths.append(f"Predictions are well balanced across classes (balance={balance:.2f}).")
     if conf_mean is not None and conf_low is not None and conf_mean >= 0.78 and conf_low < 0.20:
@@ -146,7 +146,7 @@ def make_diagnostics(signs: dict, real_accuracy: float | None = None, df: pd.Dat
     if base_agree is not None and base_agree >= 0.80:
         strengths.append(f"Consistent with simple baseline structure (agreement={base_agree:.0%}).")
 
-    # Weaknesses & Rule-based Tips (matching Section 7.2 of ModelMind Guide v2)
+    
     if top_share > 0.80:
         weaknesses.append(f"Severe class dominance: {top_share:.0%} of predictions fall into a single class.")
         tips.append("Almost all predictions go to one class. Balance your training data (oversampling, SMOTE, or class_weight='balanced').")
@@ -174,7 +174,7 @@ def make_diagnostics(signs: dict, real_accuracy: float | None = None, df: pd.Dat
         weaknesses.append(f"Low agreement ({base_agree:.0%}) with a simple linear baseline.")
         tips.append("Model behaves inconsistently relative to input features. Verify preprocessing and label alignment.")
 
-    # Mode A checks (when true_label is available)
+    
     calibration_gap = None
     if real_accuracy is not None:
         if conf_mean is not None:

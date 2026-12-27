@@ -49,7 +49,7 @@ def main():
         )
 
     df = pd.DataFrame(rows)
-    # Phase 4.2: Clean rows
+    
     df = df.replace([np.inf, -np.inf], np.nan).dropna()
     df = df[(df["real_accuracy"] >= 0.0) & (df["real_accuracy"] <= 1.0)]
     df = df.drop_duplicates(subset=["model_id"]).reset_index(drop=True)

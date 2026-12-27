@@ -78,7 +78,7 @@ def evaluate_version(df: pd.DataFrame, cols: list[str], version_name: str) -> tu
     y_cls = df["label"]
     groups = df["dataset"]
 
-    # 1. Compare candidate regressors via GroupKFold
+    
     candidates = {
         "Linear (Ridge)": make_pipeline(StandardScaler(), Ridge(alpha=1.0)),
         "RandomForestRegressor": RandomForestRegressor(n_estimators=250, random_state=42, n_jobs=-1),
@@ -100,14 +100,14 @@ def evaluate_version(df: pd.DataFrame, cols: list[str], version_name: str) -> tu
             "gkf_r2_mean": float(np.mean(r2s)),
         }
 
-    # Dummy baseline comparison
+    
     dummy_maes = []
     for tr, te in gkf.split(X, y, groups=groups):
         d = DummyRegressor(strategy="mean").fit(X.iloc[tr], y.iloc[tr])
         dummy_maes.append(mean_absolute_error(y.iloc[te], d.predict(X.iloc[te])))
     dummy_mae = float(np.mean(dummy_maes))
 
-    # 2. Leave-One-Dataset-Out (LOGO) test using RandomForestRegressor
+    
     logo = LeaveOneGroupOut()
     logo_rows = []
     for tr, te in logo.split(X, y, groups=groups):
@@ -128,7 +128,7 @@ def evaluate_version(df: pd.DataFrame, cols: list[str], version_name: str) -> tu
     by_type = logo_df.groupby("data_type")["abs_err"].mean().to_dict()
     worst_ds = logo_df.groupby("dataset")["abs_err"].mean().sort_values().tail(5).round(4).to_dict()
 
-    # 3. GroupShuffleSplit for Classifier metrics + Confusion Matrix
+    
     tr_idx, te_idx = next(GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42).split(X, y, groups=groups))
     clf_eval = RandomForestClassifier(n_estimators=250, random_state=42, n_jobs=-1).fit(X.iloc[tr_idx], y_cls.iloc[tr_idx])
     q_pred = clf_eval.predict(X.iloc[te_idx])
@@ -143,7 +143,7 @@ def evaluate_version(df: pd.DataFrame, cols: list[str], version_name: str) -> tu
         "labels": labels_order,
     }
 
-    # 4. Fit final production Regressor & Classifier on ALL practice models
+    
     final_reg = RandomForestRegressor(n_estimators=300, random_state=42, n_jobs=-1).fit(X, y)
     final_clf = RandomForestClassifier(n_estimators=300, random_state=42, n_jobs=-1).fit(X, y_cls)
     fi_dict = {col: float(imp) for col, imp in zip(cols, final_reg.feature_importances_)}
@@ -184,7 +184,7 @@ def main():
     print("Class distribution:\n", df["label"].value_counts())
     print("Class x data_type:\n", pd.crosstab(df["label"], df["data_type"]))
 
-    # Calibration check (Section 10.3)
+    
     df["calib_gap"] = df["conf_mean"] - df["real_accuracy"]
     calib_by_algo = df.groupby("algo")["calib_gap"].mean().round(4).to_dict()
     calib_by_type = df.groupby("data_type")["calib_gap"].mean().round(4).to_dict()
@@ -226,7 +226,7 @@ def main():
             f"Clf Acc={metrics['classifier_holdout']['accuracy']:.3f}, F1={metrics['classifier_holdout']['f1_macro']:.3f}"
         )
 
-    # Feature importance chart for Main
+    
     fi_main = summary["versions"]["main"]["feature_importances"]
     fi_sorted = sorted(fi_main.items(), key=lambda x: x[1])
     plt.figure(figsize=(8, 4.5))

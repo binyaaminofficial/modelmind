@@ -45,7 +45,7 @@ def detect_model_ui_spec(model_path: str | Path, cached_inspection: dict | None 
         est_cls = str(details.get("estimator_class", "")).lower()
         feat_names = details.get("feature_names_in_", [])
         n_feat = details.get("n_features_in_")
-        # Detect text pipeline (Tfidf / CountVectorizer / Pipeline on string)
+        
         if "tfidf" in est_cls or "count" in est_cls or (n_feat is None and not feat_names):
             try:
                 model = joblib.load(p)

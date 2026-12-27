@@ -427,7 +427,7 @@ st.markdown(
     <div class="neu-header">
         <div>
             <p class="neu-title">ModelMind</p>
-            <p class="neu-sub">AI Model Evaluator, Notebook Runner, Code Auditor &amp; NL-to-Python Engine</p>
+            <p class="neu-sub">Evaluate models, analyze notebooks, audit code, and generate Python with AI</p>
         </div>
         <div class="neu-pill"><span class="neu-dot"></span>Section 5M &bull; Group 3</div>
     </div>
@@ -447,7 +447,7 @@ if "chat_history" not in st.session_state:
     st.session_state.chat_history = [
         {
             "role": "assistant",
-            "content": "Welcome to **ModelMind**. Ask anything in normal English or Roman Urdu (my NL-to-Python AI brain writes and runs Python code to inspect models), or drop `.ipynb`, `.py`, `.pkl`, `.csv` files on the left.",
+            "content": "Welcome to **ModelMind**. Ask a question in English or Roman Urdu, or drop an `.ipynb`, `.py`, `.pkl`, or `.csv` file on the left to analyze it.",
             "python_code": None,
             "intent": None,
         }
@@ -470,26 +470,26 @@ def _neu_list_card(title: str, items: list[str], tone_class: str = ""):
 
 def _render_report_ui(report: dict):
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Estimated Accuracy", f"{report['estimated_accuracy']:.1%}", f"+/- {report['mae_margin']:.1%}")
+    c1.metric("Estimated accuracy", f"{report['estimated_accuracy']:.1%}", f"± {report['mae_margin']:.1%} margin")
     c2.metric("Verdict", report["verdict"])
-    c3.metric("Engine Version", report["modelmind_version"].capitalize())
+    c3.metric("Scoring version", report["modelmind_version"].capitalize())
     if report["real_metrics"]:
         rm = report["real_metrics"]
-        c4.metric("Real Accuracy (Mode A)", f"{rm['accuracy']:.1%}", f"Macro F1 {rm['f1_macro']:.1%}")
+        c4.metric("Measured accuracy", f"{rm['accuracy']:.1%}", f"Macro F1 {rm['f1_macro']:.1%}")
     else:
-        c4.metric("Evaluation Mode", "Mode B (Estimate)")
+        c4.metric("Evaluation", "Estimate only")
 
     st.caption(report["honesty_note"])
 
     col_a, col_b = st.columns(2)
     with col_a:
-        _neu_list_card("Strong Points", report["strengths"], "badge-ok")
+        _neu_list_card("Strengths", report["strengths"], "badge-ok")
     with col_b:
-        _neu_list_card("Weak Points", report["weaknesses"], "badge-warn")
+        _neu_list_card("Weaknesses", report["weaknesses"], "badge-warn")
 
     _neu_list_card("Recommended Improvements", report["tips"])
 
-    with st.expander("View Behavioral Signs Breakdown"):
+    with st.expander("View model behavior details"):
         signs_df = pd.DataFrame([report["signs"]]).T.rename(columns={0: "Value"})
         st.dataframe(signs_df, use_container_width=True)
 
@@ -511,7 +511,7 @@ def _render_audit_ui(audit: dict):
         <div class="neu-card">
             <div class="neu-card-title {tone}">Audit Summary &bull; {audit['file']}</div>
             <div style="font-size:0.92rem; color:#475569;">
-                {len(audit['issues'])} static issue(s) found. Syntax valid: <b>{audit['syntax_valid']}</b>.
+                {len(audit['issues'])} static {'issue' if len(audit['issues']) == 1 else 'issues'} found. Syntax check: <b>{'passed' if audit['syntax_valid'] else 'failed'}</b>.
             </div>
         </div>
         """,
@@ -540,7 +540,7 @@ with tab_chat:
 
     with c_left:
         ALL_DROP_EXTS = ["ipynb", "py", "csv"] + [e.lstrip(".") for e in ALL_MODEL_EXTENSIONS]
-        st.markdown('<div class="neu-card-title">Model Dropzone (27+ Formats)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="neu-card-title">Upload Files &amp; Models</div>', unsafe_allow_html=True)
         dropped_files = st.file_uploader(
             "Drag & drop any model, notebook, script, or CSV",
             type=ALL_DROP_EXTS,
@@ -555,7 +555,7 @@ with tab_chat:
 
         b1, b2 = st.columns(2)
         with b1:
-            analyze_clicked = st.button("Analyze Dropped", type="primary", use_container_width=True, disabled=not dropped_files)
+            analyze_clicked = st.button("Analyze Files", type="primary", use_container_width=True, disabled=not dropped_files)
         with b2:
             scan_clicked = st.button("Scan Folder", use_container_width=True)
 
@@ -585,9 +585,9 @@ with tab_chat:
             st.rerun()
 
         loaded_items = list(st.session_state.bot.last_analyses.items())
-        st.markdown(f'<div class="neu-card-title" style="margin-top:0.85rem;">Loaded Models Cache ({len(loaded_items)})</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="neu-card-title" style="margin-top:0.85rem;">Cached Models ({len(loaded_items)})</div>', unsafe_allow_html=True)
         if not loaded_items:
-            st.caption("No models cached yet. Drop a file or click Scan Folder.")
+        st.caption("No cached models yet. Upload a file or scan a folder.")
         else:
             for m_idx, (m_name, m_item) in enumerate(loaded_items):
                 badge = st.session_state.bot.get_short_badge(m_item)
@@ -598,24 +598,24 @@ with tab_chat:
                         unsafe_allow_html=True,
                     )
                 with r2:
-                    if st.button("Info", key=f"ask_cached_{m_idx}_{m_name}", use_container_width=True):
+            if st.button("Details", key=f"ask_cached_{m_idx}_{m_name}", use_container_width=True):
                         rep_md = st.session_state.bot.format_analysis_reply(m_item)
                         st.session_state.chat_history.append({"role": "user", "content": f"Show saved info for {m_name}", "python_code": None, "intent": None})
                         st.session_state.chat_history.append({"role": "assistant", "content": rep_md, "python_code": None, "intent": "cached_lookup (100%)"})
                         st.rerun()
                 with r3:
-                    if st.button("✕", key=f"rm_cached_{m_idx}_{m_name}", help=f"Remove {m_name} from loaded cache", use_container_width=True):
+                    if st.button("✕", key=f"rm_cached_{m_idx}_{m_name}", help=f"Remove {m_name} from the model cache", use_container_width=True):
                         st.session_state.bot.remove_loaded_model(m_name, delete_from_disk=False)
                         st.rerun()
 
-            if st.button("Clear Loaded Cache", key="clear_all_cache_btn", use_container_width=True):
+            if st.button("Clear model cache", key="clear_all_cache_btn", use_container_width=True):
                 st.session_state.bot.clear_loaded_models()
                 st.rerun()
 
         folder_files = st.session_state.bot.scan_folders()
         with st.expander(f"Folder Queue ({len(folder_files)} files on disk)", expanded=False):
             if not folder_files:
-                st.caption("No files in drop_models/ or incoming/ yet.")
+                st.caption("No files found in the model folders yet.")
             else:
                 for f_idx, fp in enumerate(folder_files):
                     fc1, fc2, fc3 = st.columns([2.2, 0.85, 0.6])
@@ -628,12 +628,12 @@ with tab_chat:
                             st.session_state.chat_history.append({"role": "assistant", "content": st.session_state.bot.format_analysis_reply(res), "python_code": None, "intent": "file_analysis"})
                             st.rerun()
                     with fc3:
-                        if fp.parent == DROP_DIR and st.button("🗑", key=f"del_disk_{f_idx}_{fp.name}", help=f"Delete {fp.name} from drop_models/", use_container_width=True):
+                        if fp.parent == DROP_DIR and st.button("🗑", key=f"del_disk_{f_idx}_{fp.name}", help=f"Delete {fp.name} from the model folder", use_container_width=True):
                             st.session_state.bot.remove_loaded_model(fp.name, delete_from_disk=True)
                             st.rerun()
 
     with c_right:
-        st.markdown('<div class="neu-card-title">ModelMind NL-to-Python AI Assistant</div>', unsafe_allow_html=True)
+        st.markdown('<div class="neu-card-title">ModelMind AI Assistant</div>', unsafe_allow_html=True)
         qp_cols = st.columns(4)
         quick_prompts = [
             ("Top 5 Models", "show top 5 best models"),
@@ -652,7 +652,7 @@ with tab_chat:
                 st.session_state.chat_history = [
                     {
                         "role": "assistant",
-                        "content": "Chat cleared. Loaded model cache is preserved — ask anything or drop new files.",
+                        "content": "Chat cleared. Your cached models are still available. Ask a question or drop new files.",
                         "python_code": None,
                         "intent": None,
                     }
@@ -664,7 +664,7 @@ with tab_chat:
             )
             st.download_button("Export Chat", data=chat_export, file_name="modelmind_chat.md", use_container_width=True)
         with tb3:
-            st.caption(f"Cached models: `{len(st.session_state.bot.last_analyses)}` (no reload needed)")
+            st.caption(f"Cached models ready: `{len(st.session_state.bot.last_analyses)}`")
 
         chat_box = st.container(height=365, border=True)
         with chat_box:
@@ -722,40 +722,40 @@ with tab_judge:
     c1, c2, c3, c4 = st.columns([1.6, 0.85, 0.65, 0.9])
     with c1:
         input_mode = st.selectbox(
-            "Model / Submission Type",
+            "Evaluation type",
             [
-                "Auto Adaptive Live UI (Image / Text / Tabular)",
-                "Predictions CSV (Classification)",
-                "Any Model File (27 Formats) + Optional Test CSV",
-                "Image Model (.pt/.h5/.pb) + Image Folder",
-                "HuggingFace Text Model + Test CSV",
-                "Regression Predictions CSV",
-                "Chatbot / Agentic Q&A CSV",
+                "Automatic prediction (image, text, or tabular)",
+                "Classification predictions CSV",
+                "Model file + optional test CSV",
+                "Image model + image folder",
+                "Hugging Face model + test CSV",
+                "Regression predictions CSV",
+                "Chatbot Q&A CSV",
             ],
         )
     with c2:
         data_type = st.selectbox("Data Type", ["text", "tabular"])
     with c3:
-        n_classes = int(st.number_input("Classes", min_value=2, max_value=100, value=2))
+        n_classes = int(st.number_input("Number of classes", min_value=2, max_value=100, value=2))
     with c4:
-        group_name = st.text_input("Group Label", value="Group A")
+        group_name = st.text_input("Group name", value="Group A")
 
-    if input_mode == "Auto Adaptive Live UI (Image / Text / Tabular)":
+    if input_mode == "Automatic prediction (image, text, or tabular)":
         cached_models = {
             k: v for k, v in st.session_state.bot.last_analyses.items()
             if v.get("path") and Path(v["path"]).suffix.lower() in ALL_MODEL_EXTENSIONS and Path(v["path"]).exists()
         }
         src_choice = st.radio(
-            "Select Model Source",
-            ["Use Already-Loaded Cached Model (Zero Reload)", "Upload a Model File"],
+            "Model source",
+            ["Use a cached model", "Upload a model file"],
             horizontal=True,
         )
         active_model_path = None
         active_ui_spec = None
 
-        if src_choice == "Use Already-Loaded Cached Model (Zero Reload)":
+        if src_choice == "Use a cached model":
             if not cached_models:
-                st.info("No cached model files loaded yet. Drop one in **Drop & Chat** or choose **Upload a Model File**.")
+                st.info("No cached models yet. Drop a model in **Drop & Chat** or upload a model file.")
             else:
                 chosen_name = st.selectbox("Cached Model", list(cached_models.keys()))
                 chosen_entry = cached_models[chosen_name]
@@ -763,7 +763,7 @@ with tab_judge:
                 active_ui_spec = chosen_entry.get("ui_spec") or detect_model_ui_spec(active_model_path, cached_inspection=chosen_entry.get("data"))
         else:
             up_model = st.file_uploader(
-                "Upload model (.pkl, .joblib, .onnx, .pt, .pth, .h5, .keras, .pb)",
+                f"Upload a model or weights file ({len(ALL_MODEL_EXTENSIONS)} formats supported)",
                 type=[e.lstrip(".") for e in ALL_MODEL_EXTENSIONS],
                 key="adaptive_up_model",
             )
@@ -780,10 +780,10 @@ with tab_judge:
             st.markdown(
                 f"""
                 <div class="neu-card">
-                    <div class="neu-card-title">Detected Adaptive UI &bull; {kind.upper()}</div>
+                    <div class="neu-card-title">Detected model type &bull; {kind.upper()}</div>
                     <div style="font-size:0.9rem; color:#334155;">
                         <b>Model:</b> <code>{active_model_path.name}</code> &nbsp;|&nbsp;
-                        <b>Status:</b> {'Ready to Run' if active_ui_spec.get('ready_to_run') else 'Needs Companion / Runtime'}<br>
+                        <b>Status:</b> {'Ready to run' if active_ui_spec.get('ready_to_run') else 'Additional runtime needed'}<br>
                         <span style="color:#64748b;">{active_ui_spec.get('reason', '')}</span>
                     </div>
                 </div>
@@ -792,7 +792,7 @@ with tab_judge:
             )
 
             if kind == "image":
-                img_up = st.file_uploader("Upload an image for live detection / classification", type=["png", "jpg", "jpeg", "webp"], key="live_img_up")
+                img_up = st.file_uploader("Upload an image to classify", type=["png", "jpg", "jpeg", "webp"], key="live_img_up")
                 lbl_txt = st.text_input("Optional comma-separated class labels (e.g. cat, dog, car)", value="", key="live_img_labels")
                 if img_up is not None:
                     ic1, ic2 = st.columns([1, 1.4])
@@ -814,7 +814,7 @@ with tab_judge:
                                     st.error(f"Image prediction failed: {exc}")
 
             elif kind == "text":
-                txt_in = st.text_area("Enter text (headline, review, message) to classify", height=120, key="live_txt_in")
+                txt_in = st.text_area("Text to classify (for example, a headline or review)", height=120, key="live_txt_in")
                 if txt_in.strip() and st.button("Run Text Prediction", type="primary"):
                     try:
                         pred = predict_single_text(active_model_path, txt_in.strip())
@@ -827,14 +827,14 @@ with tab_judge:
 
             elif kind == "tabular":
                 fnames = active_ui_spec.get("feature_names") or [f"feature_{i+1}" for i in range(int(active_ui_spec.get("n_features") or 4))]
-                st.caption(f"Enter values for {len(fnames)} feature(s):")
+                st.caption(f"Enter values for {len(fnames)} features:")
                 cols_grid = st.columns(min(4, len(fnames)))
                 vals = []
                 for idx, fn in enumerate(fnames[:24]):
                     with cols_grid[idx % len(cols_grid)]:
                         vals.append(float(st.number_input(str(fn), value=0.0, format="%.4f", key=f"tab_feat_{idx}_{fn}")))
                 if len(fnames) > 24:
-                    st.info(f"Model has {len(fnames)} features (>24); use `Any Model File (27 Formats) + Optional Test CSV` for full-width batch CSV inference.")
+                    st.info(f"This model has {len(fnames)} features. Use **Model file + optional test CSV** for batch predictions.")
                 elif st.button("Run Single-Row Prediction", type="primary"):
                     try:
                         pred = predict_single_tabular(active_model_path, vals, feature_names=fnames if active_ui_spec.get("feature_names") else None)
@@ -843,13 +843,13 @@ with tab_judge:
                     except Exception as exc:
                         st.error(f"Tabular prediction failed: {exc}")
 
-    elif input_mode == "Predictions CSV (Classification)":
+    elif input_mode == "Classification predictions CSV":
         u1, u2 = st.columns(2)
         with u1:
-            pred_file = st.file_uploader("Predictions CSV (`predicted_label`, optional `confidence`, `true_label`)", type=["csv"])
+            pred_file = st.file_uploader("Prediction CSV (`predicted_label` required; `confidence` and `true_label` optional)", type=["csv"])
         with u2:
-            noisy_file = st.file_uploader("Optional Noisy Predictions CSV (Extended)", type=["csv"])
-        if pred_file and st.button("Judge Model", type="primary"):
+            noisy_file = st.file_uploader("Optional extended predictions CSV", type=["csv"])
+        if pred_file and st.button("Evaluate predictions", type="primary"):
             df = pd.read_csv(pred_file)
             if "predicted_label" not in df.columns:
                 st.error("Column `predicted_label` is missing.")
@@ -861,19 +861,19 @@ with tab_judge:
                 )
                 _render_report_ui(report)
 
-    elif input_mode == "Any Model File (27 Formats) + Optional Test CSV":
+    elif input_mode == "Model file + optional test CSV":
         u1, u2, u3 = st.columns([1.2, 1.2, 0.8])
         with u1:
             model_file = st.file_uploader(
-                "Any Model / Weights File (27 formats supported)",
+                f"Model or weights file ({len(ALL_MODEL_EXTENSIONS)} formats supported)",
                 type=[e.lstrip(".") for e in ALL_MODEL_EXTENSIONS],
             )
         with u2:
-            test_file = st.file_uploader("Optional Test CSV (required for live accuracy scoring)", type=["csv"])
+            test_file = st.file_uploader("Optional test CSV (needed for measured accuracy)", type=["csv"])
         with u3:
             target_col = st.text_input("Target column (optional)", value="")
-            auto_install_judge = st.toggle("Auto-install missing runtime", value=True, key="auto_inst_judge")
-        if model_file and st.button("Inspect / Run Model", type="primary"):
+            auto_install_judge = st.toggle("Auto-install missing packages", value=True, key="auto_inst_judge")
+        if model_file and st.button("Inspect and run model", type="primary"):
             with tempfile.TemporaryDirectory() as tmpdir:
                 mpath = Path(tmpdir) / model_file.name
                 mpath.write_bytes(model_file.getvalue())
@@ -883,7 +883,7 @@ with tab_judge:
                     tpath.write_bytes(test_file.getvalue())
                 try:
                     from model_runner import audit_any_submission
-                    with st.spinner("Inspecting / running model (and auto-installing any missing runtime if enabled)..."):
+                    with st.spinner("Inspecting the model and checking its dependencies..."):
                         res = audit_any_submission(
                             models_dir=MODELS_DIR,
                             sklearn_model_path=mpath,
@@ -905,10 +905,10 @@ with tab_judge:
                         k2.metric("Category", info["category"])
                         k3.metric("File Size", f"{info['size_mb']} MB")
                         k4.metric("Runtime Status", "Ready" if deps.get("satisfied", True) else f"Needs {', '.join(deps.get('missing_pip', []))}")
-                        st.caption(f"Ecosystem: {info['framework']} | {deps.get('note', '')}")
+                        st.caption(f"Framework: {info['framework']} | {deps.get('note', '')}")
                         if not deps.get("satisfied", True) and deps.get("missing_pip"):
                             st.warning(f"Missing package(s): `{', '.join(deps['missing_pip'])}` — install command: `{deps.get('install_command')}`")
-                            if st.button("Install Missing Package(s) Now"):
+                            if st.button("Install missing packages"):
                                 with st.spinner(f"Installing {', '.join(deps['missing_pip'])}..."):
                                     inst = install_packages(deps["missing_pip"])
                                 if inst["success"]:
@@ -929,15 +929,15 @@ with tab_judge:
                             file_name=f"{model_file.name}_inspection.md",
                         )
                 except Exception as exc:
-                    st.error(f"Model inspection/run error: {exc}")
+                    st.error(f"Model evaluation failed: {exc}")
 
-    elif input_mode == "Image Model (.pt/.h5/.pb) + Image Folder":
+    elif input_mode == "Image model + image folder":
         u1, u2 = st.columns(2)
         with u1:
-            img_model_file = st.file_uploader("Trained image model (.pt, .pth, .h5, .hdf5, .keras, .pb)", type=["pt", "pth", "h5", "hdf5", "keras", "pb"])
+            img_model_file = st.file_uploader("Trained image model file", type=["pt", "pth", "h5", "hdf5", "keras", "pb"])
         with u2:
-            img_folder_path = st.text_input("Local path to image folder (subfolders = true class labels)", placeholder=r"C:\path\to\test_images")
-        if img_model_file and img_folder_path.strip() and st.button("Run Image Model & Judge", type="primary"):
+            img_folder_path = st.text_input("Path to image folder (subfolders are class labels)", placeholder=r"C:\path\to\test_images")
+        if img_model_file and img_folder_path.strip() and st.button("Evaluate image model", type="primary"):
             with tempfile.TemporaryDirectory() as tmpdir:
                 mpath = Path(tmpdir) / img_model_file.name
                 mpath.write_bytes(img_model_file.getvalue())
@@ -950,17 +950,17 @@ with tab_judge:
                     )
                     _render_report_ui(report)
                 except Exception as exc:
-                    st.error(f"Image evaluation error: {exc}")
+                    st.error(f"Image model evaluation failed: {exc}")
 
-    elif input_mode == "HuggingFace Text Model + Test CSV":
+    elif input_mode == "Hugging Face model + test CSV":
         u1, u2, u3 = st.columns([1.2, 1.2, 0.8])
         with u1:
-            hf_id = st.text_input("HuggingFace Model ID or local folder", placeholder="distilbert-base-uncased-finetuned-sst-2-english")
+            hf_id = st.text_input("Hugging Face model ID or local folder", placeholder="distilbert-base-uncased-finetuned-sst-2-english")
         with u2:
-            hf_test_file = st.file_uploader("Text Test CSV (text column + optional `true_label`)", type=["csv"], key="hf_csv")
+            hf_test_file = st.file_uploader("Test CSV (text column and optional `true_label`)", type=["csv"], key="hf_csv")
         with u3:
             hf_text_col = st.text_input("Text column (optional)", value="")
-        if hf_id.strip() and hf_test_file and st.button("Run HuggingFace Model & Judge", type="primary"):
+        if hf_id.strip() and hf_test_file and st.button("Evaluate Hugging Face model", type="primary"):
             with tempfile.TemporaryDirectory() as tmpdir:
                 tpath = Path(tmpdir) / hf_test_file.name
                 tpath.write_bytes(hf_test_file.getvalue())
@@ -975,11 +975,11 @@ with tab_judge:
                     )
                     _render_report_ui(report)
                 except Exception as exc:
-                    st.error(f"HuggingFace evaluation error: {exc}")
+                    st.error(f"Hugging Face evaluation error: {exc}")
 
-    elif input_mode == "Regression Predictions CSV":
+    elif input_mode == "Regression predictions CSV":
         reg_file = st.file_uploader("Regression CSV (`predicted_value` or `predicted_label`, optional `true_value`/`true_label`)", type=["csv"], key="reg_csv")
-        if reg_file and st.button("Evaluate Regression Model", type="primary"):
+        if reg_file and st.button("Evaluate regression", type="primary"):
             try:
                 reg_rep = evaluate_regression_predictions(pd.read_csv(reg_file), group_name=group_name, project_name=reg_file.name)
                 r1, r2, r3, r4 = st.columns(4)
@@ -1001,7 +1001,7 @@ with tab_judge:
                 st.error(str(exc))
 
     else:
-        st.caption("Quality review only — this is NOT an accuracy score.")
+        st.caption("This is a quality review, not an accuracy score.")
         qa_file = st.file_uploader("Upload Q&A CSV (`question`, `answer`, optional `question_group`, `is_out_of_scope`, `response_time_sec`)", type=["csv"])
         if qa_file and st.button("Run Quality Review", type="primary"):
             try:
@@ -1073,7 +1073,7 @@ with tab_audit:
         elif pasted.strip():
             audit = audit_code_text(pasted, filename="pasted_code.py")
         else:
-            st.warning("Upload a file or paste Python code first.")
+            st.warning("Upload a Python file or notebook, or paste Python code to begin.")
 
         if audit:
             _render_audit_ui(audit)
@@ -1102,7 +1102,7 @@ with tab_val:
         img_cols[2].image(str(CALIB_PNG), caption="Algorithm Calibration Gap")
 
     if EST_VS_REAL_CSV.exists():
-        st.markdown('<div class="neu-card-title" style="margin-top:1rem;">Estimate vs Real (Mode A)</div>', unsafe_allow_html=True)
+        st.markdown('<div class="neu-card-title" style="margin-top:1rem;">Estimated and measured results</div>', unsafe_allow_html=True)
         st.dataframe(pd.read_csv(EST_VS_REAL_CSV), use_container_width=True)
     if LEADERBOARD_CSV.exists():
         st.markdown('<div class="neu-card-title" style="margin-top:1rem;">Anonymous Leaderboard</div>', unsafe_allow_html=True)
@@ -1112,32 +1112,32 @@ with tab_help:
     h1, h2 = st.columns(2, gap="large")
     with h1:
         _neu_list_card(
-            "1. Drop & Chat (Drag & Drop + Folder Scanner)",
+            "1. Drop & Chat (upload files or scan folders)",
             [
-                "<b>Drag & Drop:</b> Upload <code>.ipynb</code>, <code>.py</code>, <code>.csv</code>, or any of the 27 model formats into the left dropzone.",
-                "<b>Folder Drop:</b> Place files directly into <code>drop_models/</code> or <code>classmates/incoming/</code> and click <b>Scan Folder</b> or ask <code>scan folder</code>.",
-                "<b>Run Notebooks:</b> Toggle <b>Execute .ipynb cells on analyze</b> to safely run Jupyter notebooks and extract printed accuracy/metrics.",
-                "<b>Auto-Install Packages:</b> Toggle <b>Auto-install missing packages</b> so ModelMind installs missing whitelisted runtimes via <code>pip</code> automatically.",
-                "<b>NL-to-Python AI Brain:</b> Ask questions in plain English or Roman Urdu — expand <b>Edit &amp; Run AI Python Code</b> under any reply to edit, run, or download the generated Python script.",
+                f"<b>Upload files:</b> Add notebooks, Python scripts, CSVs, or any of the {len(ALL_MODEL_EXTENSIONS)} supported model formats.",
+                "<b>Scan folders:</b> Place files in <code>drop_models/</code> or <code>classmates/incoming/</code>, then click <b>Scan Folder</b> or ask <code>scan folder</code>.",
+                "<b>Run notebooks:</b> Turn on <b>Execute .ipynb cells on analyze</b> to run notebook cells and collect output.",
+                "<b>Install packages:</b> Turn on <b>Auto-install missing packages</b> to install supported dependencies when needed.",
+                "<b>Ask the AI assistant:</b> Ask in English or Roman Urdu. Expand <b>Edit &amp; Run AI Python Code</b> under a reply to edit, run, or download the code.",
             ],
         )
         _neu_list_card(
-            "2. Judge Model (6 Evaluation Modes)",
+            "2. Evaluate a model",
             [
-                "<b>Predictions CSV (Classification):</b> Supports Mode A (with <code>true_label</code> → Real + Estimate) and Mode B (no labels → Estimate ± MAE) using <code>Light</code>, <code>Main</code>, or <code>Extended</code>.",
-                "<b>Any Model File (27 Formats) + Optional Test CSV:</b> Inspects headers, tensor counts, XML/zip manifests, or runs live inference when paired with a test CSV.",
-                "<b>Image Model (.pt/.h5/.pb) + Image Folder:</b> Runs image classifiers on a local folder (subfolders act as true class labels) with blur-perturbation stability checks.",
-                "<b>HuggingFace Text Model + Test CSV:</b> Enter any HuggingFace text-classification ID + text CSV.",
-                "<b>Regression Predictions CSV:</b> Computes MAE, RMSE, R², prediction spread, IQR outliers, strengths, weaknesses, and tips.",
-                "<b>Chatbot / Agentic Q&amp;A CSV:</b> 5-point Quality Review (consistency, answer length stability, out-of-scope refusal, confidence, speed — labeled <i>NOT an accuracy score</i>).",
+                "<b>Classification CSV:</b> Include <code>true_label</code> for measured results. Without it, ModelMind reports an estimate and its margin.",
+                "<b>Model file and test CSV:</b> Inspect a model file or run predictions when you also provide test data.",
+                "<b>Image model:</b> Evaluate a model against images in a folder. Subfolder names are used as class labels.",
+                "<b>Hugging Face model:</b> Enter a model ID or local folder and provide a CSV with text.",
+                "<b>Regression CSV:</b> Review MAE, RMSE, R², outliers, strengths, and improvement tips.",
+                "<b>Chatbot Q&amp;A CSV:</b> Review consistency, response length, out-of-scope handling, confidence, and speed. This is not an accuracy score.",
             ],
         )
     with h2:
         _neu_list_card(
-            "3. Code Audit & Validation",
+            "3. Audit code and review validation",
             [
-                "<b>Code &amp; IPYNB Auditor:</b> Scans <code>.py</code> or <code>.ipynb</code> files via Python AST for Data Leakage (<code>fit_transform</code> before <code>train_test_split</code>), missing splits, missing <code>random_state</code>/<code>stratify</code>, metric blind spots, and hardcoded secrets (0–100 score).",
-                "<b>Validation Tab:</b> Shows ModelMind's verified Leave-One-Dataset-Out (LODO) MAE across 611 practice models (25 datasets) vs Dummy Baseline, Feature Importance, Calibration Gap, and the Anonymous Leaderboard.",
+                "<b>Code audit:</b> Checks Python files and notebooks for data leakage, missing train/test splits, metric blind spots, and hardcoded secrets. Results include a score from 0 to 100.",
+                "<b>Validation:</b> View leave-one-dataset-out results, baseline comparisons, feature importance, calibration, and the anonymous leaderboard.",
             ],
         )
         _neu_list_card(
@@ -1166,7 +1166,7 @@ with tab_help:
         unsafe_allow_html=True,
     )
 
-    with st.expander("CLI Commands (judge.py) & Format Capability Table"):
+    with st.expander("Command-line examples and format details"):
         st.code(
             "\n".join(
                 [

@@ -39,7 +39,7 @@ class ModelMindChatbot:
         self.drop_dir = self.root / "drop_models"
         self.incoming_dir = self.root / "classmates" / "incoming"
         self.drop_dir.mkdir(parents=True, exist_ok=True)
-        # Hydrate lightweight info from disk cache without loading heavy model weights
+        
         self.last_analyses: dict[str, dict] = list_cached_analyses()
 
     def scan_folders(self) -> list[Path]:
@@ -345,7 +345,7 @@ class ModelMindChatbot:
         msg = user_message.strip()
         low = msg.lower()
 
-        # 1. Remove / unload individual model via chat
+        
         if any(low.startswith(p) for p in ("remove ", "unload ", "delete ")):
             target = msg.split(" ", 1)[1].strip()
             matched = [k for k in list(self.last_analyses.keys()) if target.lower() in k.lower()]
@@ -385,7 +385,7 @@ class ModelMindChatbot:
                 lines.append(f"- **{k}** ({self.get_short_badge(v)})")
             return {"reply": "\n".join(lines), "intent": "compare_loaded", "confidence": 1.0, "python_code": None}
 
-        # 2. Check if user mentions an already-cached filename specifically for info (use cache, no reload!)
+        
         wants_run = any(k in low for k in ("run", "execute", "chalao", "chala"))
         wants_scan = any(k in low for k in ("scan", "folder", "drop", "all files", "dropped", "incoming"))
         cached_hits = [k for k in self.last_analyses if k.lower() in low]
@@ -410,9 +410,9 @@ class ModelMindChatbot:
                     out.append(f"- **{fname}:** " + "; ".join(tips or ["Keep testing on unseen data."]))
                 return {"reply": "\n".join(out), "intent": "session_followup", "confidence": 1.0, "python_code": None}
 
-        # 3. NL2Code AI Brain -> generates & executes Python code
+        
         engine_res = ask_engine(msg, root_dir=self.root, execute=True)
-        # Refresh cache hydration in case generated code scanned/cached files
+        
         self.last_analyses.update(list_cached_analyses())
 
         if engine_res.get("success"):

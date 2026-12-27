@@ -10,8 +10,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-# Map model extension -> list of alternative runtime modules (any one present = satisfied)
-# and the recommended pip package to install if none are present.
+
+
 FORMAT_DEPENDENCIES = {
     ".pkl": {"check_any": ["joblib", "sklearn"], "pip": ["scikit-learn", "joblib"]},
     ".pickle": {"check_any": ["joblib"], "pip": ["joblib"]},
@@ -38,7 +38,7 @@ FORMAT_DEPENDENCIES = {
     "image": {"check_any": ["PIL"], "pip": ["pillow"]},
 }
 
-# Safe whitelist mapping import top-level name -> PyPI package name (for .ipynb / .py)
+
 IMPORT_TO_PIP = {
     "sklearn": "scikit-learn",
     "pandas": "pandas",
@@ -91,8 +91,8 @@ def check_format_dependencies(ext_or_key: str) -> dict:
         }
 
     installed = [m for m in spec["check_any"] if is_module_installed(m)]
-    # If check_any lists alternatives (e.g. tflite -> ai_edge_litert OR tensorflow), one is enough,
-    # except for multi-package tasks like huggingface where BOTH transformers & torch are needed.
+    
+    
     if key == "huggingface":
         missing_mods = [m for m in spec["check_any"] if not is_module_installed(m)]
         satisfied = len(missing_mods) == 0

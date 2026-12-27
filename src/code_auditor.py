@@ -163,7 +163,7 @@ def audit_code_text(code: str, filename: str = "submitted_script.py") -> dict:
                 if target_id in preproc_vars or any(p.lower() in target_id.lower() for p in ("scaler", "tfidf", "vec", "encoder", "smote")):
                     fit_transform_lines.append((node.lineno, target_id or node.func.attr))
 
-    # Secret scan
+    
     for i, line_txt in enumerate(code.splitlines(), start=1):
         if SECRET_REGEX.search(line_txt):
             add_issue(
@@ -175,7 +175,7 @@ def audit_code_text(code: str, filename: str = "submitted_script.py") -> dict:
                 20,
             )
 
-    # Data leakage check: fit_transform before train_test_split
+    
     if split_lines:
         first_split = min(split_lines)
         for ft_line, obj_name in fit_transform_lines:
@@ -260,7 +260,7 @@ def audit_code_text(code: str, filename: str = "submitted_script.py") -> dict:
             5,
         )
 
-    # Strengths
+    
     if uses_pipeline:
         strengths.append("Uses scikit-learn `Pipeline` / `make_pipeline`, preventing preprocessing data leakage.")
     if uses_cv:

@@ -29,9 +29,9 @@ from model_formats import ALL_MODEL_EXTENSIONS
 ROOT = Path(__file__).resolve().parent.parent
 BRAIN_PATH = ROOT / "outputs" / "models" / "nl2code_brain.pkl"
 
-# Training corpus: (natural human phrase, intent_label)
+
 NL_INTENT_SAMPLES = [
-    # 1. inspect_summary — ModelMind overall performance, LODO MAE, cutoffs, feature importance
+    
     ("how accurate is modelmind", "inspect_summary"),
     ("show modelmind training summary and scores", "inspect_summary"),
     ("what is the leave one dataset out error", "inspect_summary"),
@@ -45,7 +45,7 @@ NL_INTENT_SAMPLES = [
     ("how many practice models were trained", "inspect_summary"),
     ("tell me modelmind calibration gap by algorithm", "inspect_summary"),
 
-    # 2. query_practice_models — Filter/rank/inspect the 611 practice models (tabular/text/algo/top-N)
+    
     ("show top 5 best models", "query_practice_models"),
     ("list the weakest models and their accuracy", "query_practice_models"),
     ("compare accuracy by algorithm", "query_practice_models"),
@@ -59,7 +59,7 @@ NL_INTENT_SAMPLES = [
     ("get details of text models performance", "query_practice_models"),
     ("how did decision tree perform compared to svm", "query_practice_models"),
 
-    # 3. scan_and_evaluate_folder — Scan drop_models/ and classmates/incoming/
+    
     ("scan the folder and analyze all models", "scan_and_evaluate_folder"),
     ("check all files in drop_models folder", "scan_and_evaluate_folder"),
     ("run every model i put in the folder", "scan_and_evaluate_folder"),
@@ -71,7 +71,7 @@ NL_INTENT_SAMPLES = [
     ("what files are in the folder right now", "scan_and_evaluate_folder"),
     ("evaluate everything in the workspace folders", "scan_and_evaluate_folder"),
 
-    # 4. run_and_analyze_ipynb — Understand & run a specific .ipynb notebook
+    
     ("understand and run this ipynb notebook", "run_and_analyze_ipynb"),
     ("execute the jupyter notebook and get accuracy", "run_and_analyze_ipynb"),
     ("check my ipynb file for bugs and data leakage", "run_and_analyze_ipynb"),
@@ -83,7 +83,7 @@ NL_INTENT_SAMPLES = [
     ("find errors and improvements in this ipynb", "run_and_analyze_ipynb"),
     ("analyze notebook code and output", "run_and_analyze_ipynb"),
 
-    # 5. run_saved_model — Run a saved .pkl / .joblib model on a test CSV
+    
     ("run this pkl model on test csv", "run_saved_model"),
     ("load saved model and predict on test data", "run_saved_model"),
     ("test sample_trained_model.pkl on sample_test_data.csv", "run_saved_model"),
@@ -93,7 +93,7 @@ NL_INTENT_SAMPLES = [
     ("run model file and show strengths and weaknesses", "run_saved_model"),
     ("predict using pkl file and estimate accuracy", "run_saved_model"),
 
-    # 6. judge_prediction_csv — Evaluate a predictions CSV (Mode A / Mode B)
+    
     ("judge this predictions csv file", "judge_prediction_csv"),
     ("score sample_fake_news_predictions.csv", "judge_prediction_csv"),
     ("estimate accuracy from model predictions csv", "judge_prediction_csv"),
@@ -103,7 +103,7 @@ NL_INTENT_SAMPLES = [
     ("evaluate classmate prediction output csv", "judge_prediction_csv"),
     ("check if predictions csv is overconfident or balanced", "judge_prediction_csv"),
 
-    # 7. audit_python_code — Audit .py script or folder for coding flaws & leakage
+    
     ("audit python code for data leakage and bugs", "audit_python_code"),
     ("check code quality score of my python script", "audit_python_code"),
     ("find coding mistakes and fixes in script", "audit_python_code"),
@@ -113,7 +113,7 @@ NL_INTENT_SAMPLES = [
     ("review ml pipeline code for flaws", "audit_python_code"),
     ("is there any data leakage in this py file", "audit_python_code"),
 
-    # 8. quality_review_chatbot — Evaluate Chatbot / Agentic Q&A CSV
+    
     ("review chatbot quality from qa csv", "quality_review_chatbot"),
     ("check chatbot response consistency and out of scope handling", "quality_review_chatbot"),
     ("evaluate sample_chatbot_qa.csv", "quality_review_chatbot"),
@@ -123,7 +123,7 @@ NL_INTENT_SAMPLES = [
     ("run non classification quality review", "quality_review_chatbot"),
     ("check answer length stability of chatbot", "quality_review_chatbot"),
 
-    # 9. compare_and_leaderboard — Rank/compare evaluated models or generate report cards
+    
     ("compare all evaluated models and show leaderboard", "compare_and_leaderboard"),
     ("which model is on top right now", "compare_and_leaderboard"),
     ("score all classmates and make report cards", "compare_and_leaderboard"),
@@ -202,23 +202,23 @@ def extract_slots(query: str, root_dir: Path) -> dict:
                 resolved_files.append(str(p.resolve()))
                 break
 
-    # Extract top-N integer
+    
     m_num = re.search(r"\b(?:top|bottom|first|last|best|worst)\s+(\d+)\b", low)
     top_n = int(m_num.group(1)) if m_num else 5
     top_n = max(1, min(top_n, 25))
 
-    # Detect data_type filter
+    
     data_type = None
     if "text" in low or "nlp" in low or "fake news" in low or "sentiment" in low:
         data_type = "text"
     elif "tabular" in low or "number" in low:
         data_type = "tabular"
 
-    # Detect sort order
+    
     ascending = any(w in low for w in ("weak", "worst", "lowest", "kamzor", "bottom", "kharab"))
     execute_flag = any(w in low for w in ("run", "execute", "chalao", "chala", "test"))
 
-    # Detect threshold (e.g. "below 0.7")
+    
     m_thresh = re.search(r"\b(?:below|under|less than|above|over|greater than)\s+(0?\.\d+|\d+%)", low)
     threshold = None
     if m_thresh:
@@ -252,7 +252,7 @@ def translate_to_python(query: str, root_dir: str | Path = ROOT, brain_path: Pat
     confidence = float(probs[best_idx])
     slots = extract_slots(query, root)
 
-    # Smart override if user explicitly passed a specific file extension in query
+    
     exts = [Path(f).suffix.lower() for f in slots["files"]]
     if ".ipynb" in exts:
         intent = "run_and_analyze_ipynb"
@@ -443,7 +443,7 @@ def _synthesize_python_for_intent(intent: str, slots: dict, root: Path, query: s
             "print(json.dumps(qr, indent=2))\n"
         )
 
-    # compare_and_leaderboard
+    
     return header + (
         "from chatbot_agent import ModelMindChatbot\n"
         "lb = ROOT / 'classmates' / 'anonymous_leaderboard.csv'\n"

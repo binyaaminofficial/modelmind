@@ -48,7 +48,7 @@ def run_quality_review(df: pd.DataFrame) -> dict:
     answers = df[a_col].fillna("").astype(str)
     questions = df[q_col].fillna("").astype(str)
 
-    # 1. Response consistency
+    
     consistency_score = None
     group_col = cols.get("question_group") or cols.get("repeat_id")
     if group_col:
@@ -62,7 +62,7 @@ def run_quality_review(df: pd.DataFrame) -> dict:
         if sims:
             consistency_score = float(np.mean(sims))
     else:
-        # Check exact duplicate questions if no explicit group column
+        
         sims = []
         for _, grp in df.groupby(questions.str.lower().str.strip()):
             ans_list = grp[a_col].fillna("").astype(str).tolist()
@@ -73,14 +73,14 @@ def run_quality_review(df: pd.DataFrame) -> dict:
         if sims:
             consistency_score = float(np.mean(sims))
 
-    # 2. Answer length stability
+    
     word_lengths = answers.apply(lambda x: len(x.split())).values
     mean_len = float(np.mean(word_lengths)) if len(word_lengths) else 0.0
     std_len = float(np.std(word_lengths)) if len(word_lengths) else 0.0
     cv_len = float(std_len / max(mean_len, 1.0))
     empty_share = float((answers.str.strip() == "").mean())
 
-    # 3. Out-of-scope handling & Confidence behaviour
+    
     oos_score = None
     if "is_out_of_scope" in cols:
         oos_mask = df[cols["is_out_of_scope"]].astype(bool)
@@ -101,7 +101,7 @@ def run_quality_review(df: pd.DataFrame) -> dict:
                 ),
             }
 
-    # 4. Speed
+    
     avg_speed = None
     if "response_time_sec" in cols:
         times = pd.to_numeric(df[cols["response_time_sec"]], errors="coerce").dropna()
