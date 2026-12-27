@@ -10,13 +10,22 @@ ModelMind is an end-to-end **Meta-ML Model Evaluator, Universal Model Runner, Co
 - **Code & Pipeline Auditor (`src/code_auditor.py`):** Statically scans `.py` / `.ipynb` files for data leakage (`fit_transform` before `train_test_split`), missing splits, missing `random_state`, imbalanced metric traps, and hardcoded secrets.
 - **Non-Classification Quality Review (`src/quality_review.py`):** Evaluates Chatbots & Agentic AI on response consistency, answer length stability, out-of-scope refusal, confidence behavior, and speed — clearly labeled *"Quality review. This is NOT an accuracy score."*
 - **NSL-KDD Lab:** Trains and evaluates a Random Forest intrusion detector on the bundled or uploaded NSL-KDD CSV, with binary or attack-family labels. Exports a holdout report, predictions, and a fitted `.joblib` model.
-- **MINDY:** An app-scoped assistant with a local intent model for ModelMind help and NSL-KDD result explanations. It does not require an external LLM API key.
+- **MINDY:** A general conversational chatbot for the app. When an OpenAI-compatible provider key is configured, MINDY can discuss everyday topics and use the current ModelMind session context. Without a key, its local assistant still answers ModelMind and NSL-KDD questions.
 
 ## NSL-KDD and MINDY
 
 Open **NSL-KDD Lab** to train on the bundled `drop_models/NSL_KDD_Train.csv` or upload another NSL-KDD CSV. Choose binary attack detection or the five attack families, set the row limit and holdout size, and select **Train and evaluate**. The app shows accuracy, macro precision/recall/F1, a confusion matrix, per-class scores, and leading features. Download the Markdown report, test predictions CSV, or fitted model. The bundled file is the training split, so its default score comes from a reproducible holdout, not the separate KDDTest+ benchmark.
 
-Open **MINDY** for app-only help. After a dataset run, MINDY can summarize the current evaluation. Its local intent classifier runs inside the app and does not need an API key.
+Open **MINDY** to chat about general topics or ask about ModelMind. With an AI provider configured, MINDY remembers the recent conversation for the current session and can explain the latest NSL-KDD evaluation. Chat messages are sent to the configured provider.
+
+To enable general chat on Streamlit Community Cloud, open the app's **Manage app → Settings → Secrets** and add:
+
+```toml
+OPENAI_API_KEY = "your-provider-key"
+MINDY_MODEL = "gpt-4o-mini"
+```
+
+The key stays server-side in Streamlit Secrets. For local development, set the same values in `.streamlit/secrets.toml` or environment variables. Do not commit secrets to GitHub. If no key is set, MINDY continues to answer ModelMind and NSL-KDD questions locally.
 
 ## Quick Start
 

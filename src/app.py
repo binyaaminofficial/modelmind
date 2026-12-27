@@ -24,7 +24,7 @@ from chatbot_agent import ModelMindChatbot
 from code_auditor import audit_code_text
 from dependency_manager import install_packages
 from ipynb_analyzer import run_ipynb, understand_ipynb
-from mindy_assistant import answer_mindy
+from mindy_assistant import answer_mindy, mindy_settings
 from nl2code_engine import execute_generated_python
 from nsl_kdd import format_nsl_kdd_report, load_nsl_kdd_csv, train_nsl_kdd
 from model_formats import ALL_MODEL_EXTENSIONS, MODEL_FORMAT_REGISTRY
@@ -458,7 +458,7 @@ if "mindy_history" not in st.session_state:
     st.session_state.mindy_history = [
         {
             "role": "assistant",
-            "content": "Hi, I’m **MINDY**. I can guide you through ModelMind, NSL-KDD testing, reports, and trained models.",
+            "content": "Hi, I’m **MINDY**. We can talk about everyday topics, or I can help with ModelMind and your NSL-KDD results.",
         }
     ]
 
@@ -860,18 +860,39 @@ with tab_nsl:
 
 with tab_mindy:
     st.markdown('<div class="neu-card-title">MINDY · ModelMind assistant</div>', unsafe_allow_html=True)
-    st.caption("App-only guidance for ModelMind, NSL-KDD testing, reports, and model downloads.")
+    st.caption("Chat about anything, or ask MINDY about ModelMind, NSL-KDD, reports, and your results.")
+    try:
+        mindy_config = mindy_settings(st.secrets)
+    except Exception:
+        mindy_config = mindy_settings()
+    if mindy_config["api_key"]:
+        st.success(f"General chat is on · {mindy_config['model']}")
+        st.caption("Your chat messages are sent to the AI provider configured by the app owner.")
+    else:
+        st.info("General chat needs an AI provider key. The app owner can enable it in Streamlit app Settings → Secrets with `OPENAI_API_KEY`.")
     quick_cols = st.columns(4)
     mindy_quick_prompts = [
+        ("Say hello", "Hi MINDY, how are you today?"),
         ("Test NSL-KDD", "How do I test NSL-KDD?"),
         ("Create a model", "Can this app train an AI model?"),
         ("Get reports", "What reports can I download?"),
-        ("My results", "Explain my latest test results"),
     ]
     selected_mindy_prompt = None
     for col, (label, prompt_text) in zip(quick_cols, mindy_quick_prompts):
         if col.button(label, use_container_width=True, key=f"mindy_quick_{label}"):
             selected_mindy_prompt = prompt_text
+
+    clear_mindy_col, chat_status_col = st.columns([1, 3])
+    with clear_mindy_col:
+        clear_mindy = st.button("Clear chat", key="clear_mindy_chat")
+    with chat_status_col:
+        st.caption("MINDY remembers this conversation only for the current app session.")
+    if clear_mindy:
+        st.session_state.mindy_history = [{
+            "role": "assistant",
+            "content": "Hi, I’m **MINDY**. What would you like to talk about?",
+        }]
+        st.rerun()
 
     mindy_chat_box = st.container(height=440, border=True)
     with mindy_chat_box:
@@ -879,12 +900,23 @@ with tab_mindy:
             with st.chat_message(message["role"]):
                 st.markdown(message["content"])
 
-    mindy_prompt = st.chat_input("Ask MINDY about ModelMind or NSL-KDD", key="mindy_chat_input")
+    mindy_prompt = st.chat_input("Talk to MINDY about anything…", key="mindy_chat_input")
     active_mindy_query = selected_mindy_prompt or mindy_prompt
     if active_mindy_query:
+        prior_mindy_history = st.session_state.mindy_history[-12:]
         st.session_state.mindy_history.append({"role": "user", "content": active_mindy_query})
-        mindy_response = answer_mindy(active_mindy_query, st.session_state.get("nsl_kdd_result"))
-        st.session_state.mindy_history.append({"role": "assistant", "content": mindy_response["reply"]})
+        try:
+            with st.spinner("MINDY is thinking..."):
+                mindy_response = answer_mindy(
+                    active_mindy_query,
+                    st.session_state.get("nsl_kdd_result"),
+                    conversation_history=prior_mindy_history,
+                    settings=mindy_config,
+                )
+            mindy_reply = mindy_response["reply"]
+        except RuntimeError as exc:
+            mindy_reply = f"I couldn’t complete that reply: {exc}"
+        st.session_state.mindy_history.append({"role": "assistant", "content": mindy_reply})
         st.rerun()
 
 with tab_judge:
@@ -1307,7 +1339,7 @@ with tab_help:
             [
                 "<b>NSL-KDD Lab:</b> Train and test a binary or attack-family Random Forest using the bundled or an uploaded dataset.",
                 "<b>Download:</b> Export a Markdown report, test predictions CSV, and fitted <code>.joblib</code> model.",
-                "<b>MINDY:</b> Ask the in-app assistant about ModelMind features and the latest NSL-KDD results.",
+                "<b>MINDY:</b> Chat about general topics or ask about ModelMind and the latest NSL-KDD results. The app owner enables general AI chat with an API key in Streamlit Secrets.",
             ],
         )
         _neu_list_card(
