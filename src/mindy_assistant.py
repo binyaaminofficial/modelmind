@@ -46,6 +46,7 @@ MINDY_EXAMPLES = {
 MINDY_DEFAULT_MODEL = "gpt-4o-mini"
 MINDY_DEFAULT_BASE_URL = "https://api.openai.com/v1"
 GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+HUGGINGFACE_DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 
 
 def _get_value(secrets, env, *keys):
@@ -89,6 +90,15 @@ def mindy_provider_configs(streamlit_secrets=None, environ=None) -> dict:
             "provider": "gemini",
             "api_key": str(gemini_key).strip(),
             "model": str(_get_value(secrets, env, "GEMINI_MODEL") or GEMINI_DEFAULT_MODEL),
+        }
+
+    huggingface_key = _get_value(secrets, env, "HF_TOKEN", "HUGGINGFACEHUB_API_TOKEN")
+    if huggingface_key:
+        configs["Hugging Face"] = {
+            "provider": "huggingface",
+            "api_key": str(huggingface_key).strip(),
+            "model": str(_get_value(secrets, env, "HF_MODEL") or HUGGINGFACE_DEFAULT_MODEL),
+            "base_url": "https://router.huggingface.co/v1",
         }
 
     compatible_key = _get_value(secrets, env, "MINDY_API_KEY")
@@ -151,7 +161,8 @@ def mindy_settings(streamlit_secrets=None, environ=None) -> dict:
         nested_provider = None
     requested = requested or str(nested_provider or "").strip().lower()
     aliases = {"google gemini": "Google Gemini", "google": "Google Gemini", "gemini": "Google Gemini",
-               "openai": "OpenAI", "compatible": "OpenAI-compatible API", "openai-compatible": "OpenAI-compatible API"}
+               "openai": "OpenAI", "hf": "Hugging Face", "huggingface": "Hugging Face", "hugging face": "Hugging Face",
+               "compatible": "OpenAI-compatible API", "openai-compatible": "OpenAI-compatible API"}
     selected = aliases.get(requested, requested)
     if selected in configs:
         return configs[selected]
@@ -381,7 +392,7 @@ def answer_mindy(
         provider = config.get("provider", "compatible")
         if provider == "gemini":
             reply = _gemini_reply(query, latest_result, conversation_history, config)
-        elif provider in ("openai", "compatible"):
+        elif provider in ("openai", "compatible", "huggingface"):
             reply = _openai_reply(query, latest_result, conversation_history, config)
         else:
             raise RuntimeError("The configured MINDY provider is not supported.")

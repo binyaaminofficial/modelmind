@@ -32,6 +32,15 @@ GEMINI_API_KEY = "your-gemini-key"
 GEMINI_MODEL = "gemini-2.5-flash"
 ```
 
+Hugging Face Inference Providers with the open Qwen chat model:
+
+```toml
+HF_TOKEN = "your-hugging-face-token"
+HF_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+```
+
+This calls Hugging Face's hosted inference API; it does not download or fine-tune model weights on Streamlit. Inference availability depends on the Hugging Face account and selected model.
+
 An OpenAI-compatible provider:
 
 ```toml
@@ -40,7 +49,7 @@ MINDY_BASE_URL = "https://your-provider.example/v1"
 MINDY_MODEL = "your-chat-model"
 ```
 
-If you configure more than one provider, choose it in the MINDY tab. To set the initial provider, add `MINDY_PROVIDER = "openai"`, `"gemini"`, or `"compatible"`.
+If you configure more than one provider, choose it in the MINDY tab. To set the initial provider, add `MINDY_PROVIDER = "openai"`, `"gemini"`, `"huggingface"`, or `"compatible"`.
 
 The key stays server-side in Streamlit Secrets. For local development, set the same values in `.streamlit/secrets.toml` or environment variables. Do not commit secrets to GitHub. OpenAI-compatible settings work with providers that implement the OpenAI chat completions API; providers with a different protocol need an adapter. If no key is set, MINDY continues to answer ModelMind and NSL-KDD questions locally.
 

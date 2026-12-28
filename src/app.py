@@ -884,7 +884,7 @@ with tab_mindy:
         st.caption("Your chat messages are sent to the AI provider configured by the app owner.")
     else:
         mindy_config = mindy_settings()
-        st.info("Add `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `MINDY_API_KEY` in Streamlit Settings → Secrets to enable general chat.")
+        st.info("Add `OPENAI_API_KEY`, `GEMINI_API_KEY`, `HF_TOKEN`, or `MINDY_API_KEY` in Streamlit Settings → Secrets to enable general chat.")
     quick_cols = st.columns(4)
     mindy_quick_prompts = [
         ("Say hello", "Hi MINDY, how are you today?"),
